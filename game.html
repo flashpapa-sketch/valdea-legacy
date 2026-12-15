@@ -21,7 +21,8 @@ body{
   overflow-x:hidden;
 }
 @media(min-width:801px){
-  body{display:grid;grid-template-columns:1fr 260px;grid-template-rows:auto 1fr;column-gap:0;}
+  body{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;column-gap:0;}
+  #main-col{justify-self:center;width:100%}
 }
 @media(max-width:800px){body{grid-template-columns:1fr;grid-template-rows:auto 1fr auto}}
 #hdr{
@@ -166,6 +167,46 @@ body{
 .c-btn.pri:hover{background:var(--acc);color:#0d0d0f}
 #c-result{display:none;text-align:center;margin-top:.7rem;font-size:.9rem}
 .para-body .alt-p{display:block;margin:0 0 1em}
+/* ── 冒険記録紙（ADVENTURE SHEET） ── */
+#sb-goal{font-size:.68rem;color:var(--acc);background:#1a1410;border:1px solid var(--acc2);border-radius:2px;padding:.3rem .6rem;margin:0 auto .6rem;max-width:620px;line-height:1.4}
+#sheet{max-width:620px;margin:0 auto;background:#ece2c6;color:#2a2016;border:3px double #5c4a2e;padding:.9rem 1rem 1rem;font-family:"Noto Serif JP",Georgia,serif;box-shadow:0 0 0 1px #2a2016,0 6px 24px rgba(0,0,0,.5);background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,40,.18),transparent 60%)}
+#sheet .as-title{text-align:center;border-bottom:2px solid #5c4a2e;padding-bottom:.35rem;margin-bottom:.7rem}
+#sheet .as-title b{display:block;font-size:1.15rem;letter-spacing:.35em;color:#3a2a14}
+#sheet .as-title small{font-size:.62rem;letter-spacing:.4em;color:#6b5636}
+#sheet .as-row{display:grid;gap:.5rem;margin-bottom:.55rem}
+#sheet .r3{grid-template-columns:repeat(3,1fr)}
+#sheet .r2{grid-template-columns:1fr 1fr}
+#sheet .as-box{border:1.5px solid #5c4a2e;background:rgba(255,250,235,.55);padding:.35rem .45rem;position:relative;min-width:0}
+#sheet .as-lab{font-size:.6rem;letter-spacing:.12em;color:#5c4a2e;border-bottom:1px solid #b8a67e;margin-bottom:.25rem;display:flex;justify-content:space-between;gap:.3rem}
+#sheet .as-lab i{font-style:normal;letter-spacing:.2em;color:#8a7348}
+#sheet .as-stat{display:flex;align-items:flex-end;justify-content:space-between;gap:.3rem}
+#sheet .as-init{font-size:.58rem;color:#6b5636;text-align:center;border:1px solid #b8a67e;padding:.05rem .3rem;line-height:1.3}
+#sheet .as-init b{display:block;font-size:.95rem;color:#3a2a14}
+#sheet .as-cur{font-size:1.9rem;font-weight:700;line-height:1;color:#2a2016;transition:color .3s}
+#sheet .as-cur.low{color:#9b2316}
+#sheet .as-cur.up{animation:asFlash .6s}
+@keyframes asFlash{0%{background:#f7d77a}100%{background:transparent}}
+#sheet .as-val{font-size:1.25rem;font-weight:700;line-height:1.2}
+#sheet .as-sub{font-size:.62rem;color:#6b5636}
+#sheet ul{list-style:none;margin:0;padding:0;font-size:.74rem;line-height:1.55;column-count:2;column-gap:1rem}
+#sheet li{break-inside:avoid;border-bottom:1px dotted #b8a67e}
+#sheet li.use{cursor:pointer;text-decoration:underline dotted}
+#sheet .as-none{font-size:.7rem;color:#8a7348}
+#sheet .as-mini{font-size:.62rem;padding:.05rem .4rem;border:1px solid #5c4a2e;background:#f4ebd2;color:#3a2a14;cursor:pointer;font-family:inherit}
+#sheet .as-mini:disabled{opacity:.4;cursor:default}
+#sheet .as-enc{display:grid;grid-template-columns:repeat(4,1fr);gap:.3rem}
+#sheet .as-e{border:1px solid #5c4a2e;font-size:.6rem;line-height:1.35;padding:.2rem .25rem;min-height:3.3rem;background:rgba(255,250,235,.4)}
+#sheet .as-e b{display:block;font-size:.64rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sheet .as-e.win b{text-decoration:line-through;color:#6b5636}
+#sheet .as-e.now{outline:2px solid #9b2316}
+#sheet .as-e.lose{background:rgba(155,35,22,.12)}
+.sheet-tools{max-width:620px;margin:.7rem auto 0;display:flex;flex-direction:column;gap:.4rem}
+.sheet-tools .d-btns,.sheet-tools .save-row{display:flex;gap:.35rem;align-items:center;flex-wrap:wrap}
+.sheet-tools #sb-d-res{font-size:.75rem;color:var(--acc);margin-left:.3rem}
+.sheet-tools .sv-reset{color:var(--danger);border-color:var(--danger);margin-left:auto}
+@media(max-width:800px){#sheet ul{column-count:1}#sheet .as-enc{grid-template-columns:repeat(3,1fr)}#sheet .as-lab i{display:none}}
+#sheet.en .as-lab i{display:none}
+@media(min-width:801px){#hdr{padding-right:4.8rem}}
 /* 戦闘ダイス（右下・2個・3D回転） */
 #dice-tray{position:fixed;right:18px;bottom:18px;z-index:610;display:flex;flex-direction:column;align-items:center;gap:.45rem;padding:.7rem .8rem .55rem;background:rgba(13,13,15,.92);border:1px solid var(--acc2);border-radius:8px;pointer-events:none;box-shadow:0 4px 18px rgba(0,0,0,.6)}
 #dice-tray .dt-row{display:flex;gap:16px;perspective:420px}
@@ -587,6 +628,7 @@ html{scroll-behavior:smooth}
   <div id="ff-create-btns">
     <button onclick="ffcRoll()">🎲 ダイスを振る</button>
     <button class="primary" id="ffc-start-btn" onclick="ffcBegin()" disabled>冒険を始める →</button>
+    <button id="ffc-resume-btn" style="display:none" onclick="ffcResume()">🔖 しおりから再開</button>
   </div>
   <p class="ff-create-rule">食料（PROVISIONS）10食を携帯して出発する。<br>食料は1食につき体力点を4回復する。<br>所持品は最大10個まで。</p>
 </div>
@@ -1104,153 +1146,25 @@ html{scroll-behavior:smooth}
 <div class="para" id="四百九十一"><div class="para-num">◆ <span>四百九十一</span></div><div class="para-body"><p>何年も経ってから、あの少年が戻ってきた。今は青年だ。左手の紋章が鮮明だ。「あなたに話を聞きたかった」と言う。「行く前に」</p><p>話した。全部は話せないが、大切なことだけを話した。「怖くなったら、怖いと思え。怖さを消そうとするな。怖さが正直さだ」</p><p>青年がうなずいた。翌朝、旅立った。</p></div><div class="choices"><button class="choice-btn" onclick="goto('四百九十')">継承を完結させる</button></div></div>
 <div class="para" id="四百九十二"><div class="para-num">◆ <span>四百九十二</span></div><div class="para-body"><p>最後に、遺跡をもう一度だけ見に行った。遠くから見ただけだ。中には入らない。</p><p>遺跡は変わっていた。外壁が修復されていた。石が組み直されていた。星脈のエネルギーが、遺跡そのものを再生させていた。</p><p>三百年かけて壊れたものが、今、再生し始めている。</p><p>それを見届けた。それで十分だった。</p></div><div class="choices"><button class="choice-btn" onclick="goto('四百七十九')">旅の終わりへ進む</button></div></div>
 <div class="para" id="四百九十三"><div class="para-num">◆ <span>四百九十三</span></div><div class="para-body"><p>【エンディング：ヴォルカネスの迷宮】</p><p>誰も見ていなかった。誰も記録しなかった。星の間で何が起きたか、本当に知っているのはあなただけだ。</p><p>でも世界は変わった。川が戻り、星脈が戻り、魔法が変わり、人々の顔が少しずつ変わった。</p><p>観測者がいなくても、記録がなくても、変化は起きた。それが真実だ。</p><p>そして今、あなたがこれを読んでいる。</p><p>それが記録だ。</p><p>【ヴォルカネスの迷宮・終】</p></div><div class="choices"><button class="choice-btn" onclick="location.reload()">最初から始める</button></div></div>
-<div class="para" id="五百"><div class="para-num">◆ <span>五百</span></div><div class="para-body"><p>五百の記録。</p><p>全ての分岐を経て、全ての選択をして、全ての結末を見た者はいない。ゲームブックとはそういうものだ。</p><p>一つの旅が終われば、別の旅が始まる。別の選択をすれば、別の記録になる。</p><p>あなたの旅は、あなただけのものだ。</p><p>また旅を始めたくなったなら——最初に戻れ。</p></div><div class="choices"><button class="choice-btn" onclick="location.reload()">最初からプレイする</button></div></div><!-- /main-col -->
+<div class="para" id="五百"><div class="para-num">◆ <span>五百</span></div><div class="para-body"><p>五百の記録。</p><p>全ての分岐を経て、全ての選択をして、全ての結末を見た者はいない。ゲームブックとはそういうものだ。</p><p>一つの旅が終われば、別の旅が始まる。別の選択をすれば、別の記録になる。</p><p>あなたの旅は、あなただけのものだ。</p><p>また旅を始めたくなったなら——最初に戻れ。</p></div><div class="choices"><button class="choice-btn" onclick="location.reload()">最初からプレイする</button></div></div></div><!-- /main-col -->
 
 <!-- サイドバー -->
 <div id="sb">
-  <div class="sb-head">冒険者ステータス</div>
-  <div id="sb-goal" style="
-    font-size:.62rem;color:var(--acc);
-    background:#1a1410;border:1px solid var(--acc2);
-    border-radius:2px;padding:.3rem .6rem;
-    margin-bottom:.6rem;letter-spacing:.03em;
-    min-height:1.4rem;line-height:1.4;
-  "></div>
-
-  <!-- HP -->
-  <div class="hp-sec">
-    <div class="hp-top"><span>体力点 STAMINA</span><b id="sb-hpn">—/—</b></div>
-    <div class="hearts" id="sb-hearts"></div>
-    <div class="hp-bar"><div class="hp-bar-f" id="sb-hpbar" style="width:100%;background:var(--acc)"></div></div>
-  </div>
-
-  <!-- 能力値グリッド -->
-  <div class="st-grid">
-    <div class="st-cell">
-      <label>体力点</label>
-      <div class="st-val" id="in-hp">—/—</div>
-    </div>
-    <div class="st-cell">
-      <label>技術点</label>
-      <div class="st-val" id="in-sk">—/—</div>
-    </div>
-    <div class="st-cell">
-      <label>運点</label>
-      <div class="st-val" id="in-lk">—/—</div>
-    </div>
-    <div class="st-cell">
-      <label>💰 金貨</label>
-      <div class="st-val" id="in-gold">—</div>
-    </div>
-  </div>
-
-  <!-- 精神値・プレイ時間 -->
-  <div style="padding-top:.5rem;border-top:1px solid #2a2620;margin-top:.4rem">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.3rem">
-      <label style="font-size:.62rem;color:var(--dim)">精神力</label>
-      <span id="sb-mental" style="font-size:.9rem;font-weight:700;color:#8ab4d4">—/100</span>
-    </div>
-    <div style="height:4px;background:#1a1a1f;border-radius:2px;margin-bottom:.5rem">
-      <div id="mental-bar" style="height:100%;width:100%;background:#4a8ab4;border-radius:2px;transition:width .3s"></div>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:.62rem;color:var(--dim);margin-bottom:.2rem">
-      <span>⏱ 生存時間</span>
-      <span id="sb-playtime" style="color:var(--link)">0秒</span>
-    </div>
-  </div>
-
-  <!-- ダイス -->
-  <div class="sb-dice-sec">
-    <div class="sb-head" style="border:none;margin-bottom:.35rem">ダイス</div>
+  <div id="sb-goal"></div>
+  <div id="sheet" aria-label="冒険記録紙"></div>
+  <div class="sheet-tools">
     <div class="d-btns">
       <button class="d-btn" onclick="qroll(1)">1d6</button>
       <button class="d-btn" onclick="qroll(2)">2d6</button>
       <button class="d-btn" onclick="luckTestSB()">運試し</button>
+      <span id="sb-d-res">—</span>
     </div>
-    <div id="sb-d-res">—</div>
-  </div>
-
-  <!-- 経験値 -->
-  <div class="xp-sec">
-    <div class="sb-head" style="border:none;margin-bottom:.35rem">経験値・レベル</div>
-    <div class="lv-tag" id="sb-lv">Lv.1 ならず者の無頼漢</div>
-    <div class="xp-bar"><div class="xp-bar-f" id="sb-xpbar" style="width:0%"></div></div>
-    <div class="xp-txt">経験値 <span id="sb-xp">0</span>点</div>
-    <div class="xp-btns">
-      <button class="xp-add" onclick="addXP(1)">＋1</button>
-      <button class="xp-add" onclick="addXP(2)">＋2</button>
-      <button class="xp-add" onclick="addXP(4)">＋4</button>
-    </div>
-  </div>
-
-  <!-- 猿の右手 -->
-  <div class="mk-sec">
-    <div class="sb-head" style="border:none;margin-bottom:.35rem">猿の右手</div>
-    <button id="mk-btn" onclick="monkeyManual()">✋ 使う（2d6）</button>
-    <div id="mk-used"></div>
-    <div id="mk-res"></div>
-  </div>
-
-  <!-- 所持品 -->
-  <div class="inv-sec">
-    <div class="prov-display"><span style="font-size:.65rem;color:var(--acc2)">PROVISIONS</span><span class="prov-count" id="sb-prov-count">10</span><span style="font-size:.62rem;color:var(--dim)">食</span></div><div class="prov-pips" id="sb-prov-pips"></div>
-    <div class="sb-head" style="border:none;margin:.5rem 0 .2rem">所持品 <span class="inv-counter" id="sb-inv-count"></span></div>
-    <div class="inv-tags" id="sb-inv" data-section="inv"></div>
-    <textarea class="sb-ta" id="ta-inv" rows="2" placeholder="アイテムを記録" oninput="S.invText=this.value;save()"></textarea>
-  </div>
-
-  <!-- 記録・フラグ -->
-  <div class="flag-sec">
-    <div class="sb-head" style="font-size:.62rem">冒険の記録</div>
-    <div class="flag-list" id="sb-flags">
-      <span class="flag-none">まだ記録なし</span>
-    </div>
-  </div>
-
-  <!-- META情報 -->
-  <div style="padding:.5rem 0;border-top:1px solid #2a2620;margin-top:.3rem">
-    <div style="font-size:.6rem;color:var(--dim);letter-spacing:.08em;margin-bottom:.3rem">ローグ引き継ぎ</div>
-    <div style="display:flex;flex-direction:column;gap:2px;font-size:.62rem">
-      <div style="display:flex;justify-content:space-between">
-        <span style="color:var(--dim)">累計死亡</span>
-        <span id="meta-deaths" style="color:#c05050">0回</span>
-      </div>
-      <div style="display:flex;justify-content:space-between">
-        <span style="color:var(--dim)">引き継ぎ強化</span>
-        <span id="meta-boost" style="color:var(--acc)">なし</span>
-      </div>
-      <div style="display:flex;justify-content:space-between">
-        <span style="color:var(--dim)">解放イベント</span>
-        <span id="meta-unlock" style="color:#6aaa6a">0件</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;font-size:.62rem;margin-top:.2rem">
-      <span style="color:var(--dim)"></span>
-      <span id="meta-truth" style="color:var(--dim);letter-spacing:.2em;font-size:.7rem"></span>
-      </div>
-    </div>
-    <button onclick="if(confirm('引き継ぎデータを全リセットしますか？')){resetMeta();fb('引き継ぎリセット完了','n');}" style="margin-top:.4rem;font-size:.55rem;padding:.15rem .4rem;background:none;border:0.5px solid #3a2a2a;color:var(--dim);cursor:pointer;border-radius:2px;width:100%">引き継ぎリセット</button>
-  </div>
-
-  <!-- メモ -->
-  <div class="memo-sec">
-    <div class="sb-head" style="border:none;margin-bottom:.35rem">メモ・フラグ</div>
-    <textarea class="sb-ta" id="ta-memo" rows="4" placeholder="フラグ・メモを記録" oninput="S.memo=this.value;save()"></textarea>
-  </div>
-
-  <!-- セーブ -->
-  <div class="save-sec">
-    <div class="sb-head" style="border:none;margin-bottom:.25rem">しおり</div>
-    <div class="sv-info" id="sv-info">しおりはまだ無い</div>
     <div class="save-row">
       <button class="sv-btn write" onclick="doSave()">🔖 しおり</button>
       <button class="sv-btn read" id="sv-load" onclick="doLoad()" disabled>▶ 読込</button>
+      <button class="d-btn sv-reset" onclick="if(confirm('リセットしますか？'))resetAll()">リセット</button>
     </div>
-  </div>
-
-  <div style="padding-top:.6rem;border-top:1px solid #1e1c18;margin-top:.4rem;display:flex;gap:.3rem;flex-wrap:wrap">
-    <button class="d-btn" style="color:var(--danger);border-color:var(--danger)" onclick="if(confirm('リセットしますか？'))resetAll()">リセット</button>
-    </div>
-
+    <div class="sv-info" id="sv-info">しおりはまだ無い</div>
   </div>
 </div>
 
@@ -2959,7 +2873,7 @@ function skillCheck(bonus,thresh,okId,ngId,label){
 let CS=null;
 function startCombat(name,esk,ehp,xp,winId,opts){
   opts=opts||{};
-  CS={name,esk,ehp,ehp0:ehp,xp,winId,opts,round:0};
+  CS={name,esk,ehp,ehp0:ehp,xp,winId,opts,round:0,_enc:null};
   // 猿の右手：出目3ペナルティ（次戦で自分の技術点-2）
   if(S._mkSkPen&&S._mkSkPen>0){
     S.sk=Math.max(1,S.sk-S._mkSkPen);
@@ -3009,6 +2923,7 @@ function clog(msg,cls){
 }
 
 function endCombat(won){
+  if(CS&&CS._enc){CS._enc.hp=Math.max(0,CS.ehp);CS._enc.res=won?'win':'lose';}
   document.getElementById('c-atk').disabled=true;
   document.getElementById('c-item').disabled=true;
   const res=document.getElementById('c-result');
@@ -3055,7 +2970,7 @@ function endCombat(won){
 function monkeyManual(){
   if(S.mkUsed){fb('猿の右手はすでに使用済みだ','f');return;}
   const{res,total}=rollN(2);
-  S.mkUsed=true;
+  S.mkUsed=true;S.mkLast=total;
   const e=MONKEY[total];
   applyMonkey(total,e,null);
   const mkEl=document.getElementById('mk-res');
@@ -3075,7 +2990,7 @@ function monkeyManual(){
 function monkeyInCombat(){
   if(S.mkUsed)return;
   S.mkUsed=true;
-  const{res,total}=rollN(2);
+  const{res,total}=rollN(2);S.mkLast=total;
   const e=MONKEY[total];
   applyMonkey(total,e,CS);
   clog('✋ 猿の右手 出目'+total+'「'+e.n+'」','l-sp');
@@ -3203,104 +3118,11 @@ function lvUp5(){
 
 // RENDER
 function render(){
-  // HP
-  const pct=S.hp0>0?S.hp/S.hp0:0;
-  document.getElementById('sb-hpn').textContent=S.hp+'/'+S.hp0;
-  const bar=document.getElementById('sb-hpbar');
-  bar.style.width=(pct*100)+'%';
-  bar.style.background=pct<0.25?'var(--danger)':pct<0.5?'var(--warn)':'var(--acc)';
-
-  // ハート（最大20個、体力点に合わせて）
-  const hearts=document.getElementById('sb-hearts');
-  const steps=Math.max(1,Math.ceil(S.hp0/10));
-  let h='';
-  for(let i=steps;i<=S.hp0;i+=steps){
-    h+=`<span class="${i<=S.hp?'h-full':'h-empty'}">${i<=S.hp?'❤️':'🖤'}</span>`;
-  }
-  hearts.innerHTML=h;
-
-  // 能力値表示（現在値/最大値の分数表示）
-  const hpEl=document.getElementById('in-hp');
-  const skEl=document.getElementById('in-sk');
-  const lkEl=document.getElementById('in-lk');
-  const gdEl=document.getElementById('in-gold');
-  if(hpEl) hpEl.innerHTML=S.hp+'<span style="color:var(--dim);font-size:.85em">/'+S.hp0+'</span>';
-  if(skEl) skEl.innerHTML=S.sk+'<span style="color:var(--dim);font-size:.85em">/'+S.sk0+'</span>';
-  if(lkEl) lkEl.innerHTML=S.lk+'<span style="color:var(--dim);font-size:.85em">/'+S.lk0+'</span>';
-  if(gdEl) gdEl.textContent=S.gold;
-
-  // XP
-  const lv=getlv();
-  const nx=LVS.find(l=>l.lv===lv.lv+1);
-  const xpPct=nx?((S.xp-lv.xp)/(nx.xp-lv.xp))*100:100;
-  document.getElementById('sb-xp').textContent=S.xp;
-  document.getElementById('sb-lv').textContent='Lv.'+lv.lv+' '+lv.name;
-  document.getElementById('sb-xpbar').style.width=xpPct+'%';
-
-  // 猿
-  document.getElementById('mk-btn').disabled=S.mkUsed;
-  if(S.mkUsed&&!document.getElementById('mk-used').textContent)
-    document.getElementById('mk-used').textContent='使用済み';
-
-  // 所持品
-  const inv=document.getElementById('sb-inv');
-  if(S.inv.length>0){
-    // 同名アイテムをまとめて表示、食料・回復薬はタップ使用可能
-    const counts={};
-    for(const i of S.inv) counts[i]=(counts[i]||0)+1;
-    inv.innerHTML=Object.entries(counts).map(([name,cnt])=>{
-      const label=name+(cnt>1?' ×'+cnt:'');
-      if(name==='食料')
-        return '<span class="inv-tag inv-use" onclick="useFood()" title="タップで使用（体力点+4・PROVISIONS）">'+label+'</span>';
-      if(name==='回復薬')
-        return '<span class="inv-tag inv-use" onclick="useRecovery()" title="タップで使用（体力点+6）">'+label+'</span>';
-      return '<span class="inv-tag">'+label+'</span>';
-    }).join('');
-  }else{
-    inv.innerHTML='<span style="font-size:.68rem;color:var(--dim)">（なし）</span>';
-  }
-
-  // 食料（PROVISIONS）表示
-  const provCount = S.inv.filter(i=>i==='食料').length;
-  const provEl = document.getElementById('sb-prov-count');
-  const provPips = document.getElementById('sb-prov-pips');
-  const invCount = document.getElementById('sb-inv-count');
-  if(provEl) provEl.textContent = provCount;
-  if(provPips){
-    let pips='';
-    for(let i=0;i<10;i++){
-      pips+='<div class="prov-pip'+(i<provCount?'':' empty')+'"></div>';
-    }
-    provPips.innerHTML=pips;
-  }
-  // バックパック残量
-  const nonProvCount = S.inv.filter(i=>i!=='食料').length;
-  if(invCount) invCount.textContent='（'+S.inv.length+'/10）';
-
-  // テキストエリア
-  const tainv=document.getElementById('ta-inv');
-  const tamemo=document.getElementById('ta-memo');
-  if(document.activeElement!==tainv)tainv.value=S.invText||S.inv.join('\n');
-  if(document.activeElement!==tamemo)tamemo.value=S.memo||'';
-  // 現在の目的表示
+  // 現在の目的
   const goalEl=document.getElementById('sb-goal');
   if(goalEl){const g=getGoal();goalEl.textContent=g?('▶ '+g):'';goalEl.style.display=g?'':'none';}
-  // 精神値表示
-  const mentalEl=document.getElementById('sb-mental');
-  const mentalBar=document.getElementById('mental-bar');
-  const mentalV=Math.max(0,Math.min(100,S.mental||100));
-  if(mentalEl) mentalEl.textContent=mentalV+'/100';
-  if(mentalBar){
-    mentalBar.style.width=mentalV+'%';
-    mentalBar.style.background=mentalV>60?'#4a8ab4':mentalV>30?'#b4844a':'#b44a4a';
-  }
-  // プレイ時間表示
-  const ptEl=document.getElementById('sb-playtime');
-  if(ptEl){
-    const t=S.playTime||0;
-    ptEl.textContent=t<60?t+'秒':Math.floor(t/60)+'分'+(t%60)+'秒';
-  }
-  // メタ条件チェック
+  renderSheet();
+  // メタ条件チェック（周回の演出）
   updateMetaUI();
   if(META.totalDeaths===7 && !META.flags?.seen7){
     if(!META.flags) META.flags={};
@@ -3314,19 +3136,85 @@ function render(){
     saveMeta();
     setTimeout(()=>fb('「まだここにいるのか……」','n'),500);
   }
-  // フラグ表示更新
-  const flagList=document.getElementById('sb-flags');
-  if(flagList){
-    const activeFlags=Object.keys(S.flags||{}).filter(k=>S.flags[k]);
-    if(activeFlags.length===0){
-      flagList.innerHTML='<span class="flag-none">まだ記録なし</span>';
-    }else{
-      flagList.innerHTML=activeFlags.map(k=>{
-        const label=FLAG_LABELS[k]||k;
-        return '<span class="flag-item">'+label+'</span>';
-      }).join('');
-    }
+}
+
+// ── 冒険記録紙：状態 S から毎回描き直す（数値・持ち物・仲間・戦った敵を自動記入） ──
+let _asPrev={};
+function _asEsc(t){return String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function _asTrackCombat(){
+  if(typeof CS==='undefined'||!CS) return;
+  const ui=document.getElementById('combat-ui');
+  if(!ui||!ui.classList.contains('show')) return;
+  if(!S.enc) S.enc=[];
+  // 連続戦闘で次の敵が出たら新しい枠に
+  if(CS._enc&&CS._enc.hp<=0&&CS.ehp>0&&!CS._enc.res){CS._enc.res='win';CS._enc=null;}
+  if(!CS._enc){CS._enc={n:CS.name,sk:CS.esk,hp0:CS.ehp0,hp:CS.ehp};S.enc.push(CS._enc);if(S.enc.length>24)S.enc.splice(0,S.enc.length-24);}
+  CS._enc.sk=CS.esk; CS._enc.hp=Math.max(0,CS.ehp);
+}
+function renderSheet(){
+  const el=document.getElementById('sheet'); if(!el||typeof S==='undefined') return;
+  _asTrackCombat();
+  const en=(typeof _lang!=='undefined'&&_lang==='en');
+  const L=(ja,e)=>en?e:ja;
+  const f=S.flags||{};
+  const stat=(key,cur,init,ja,e)=>{
+    const low=key==='hp'&&cur<=Math.max(3,Math.floor(init/4));
+    const up=_asPrev[key]!==undefined&&_asPrev[key]!==cur;
+    _asPrev[key]=cur;
+    return '<div class="as-box"><div class="as-lab"><span>'+L(ja,e)+'</span><i>'+e+'</i></div><div class="as-stat"><div class="as-init">'+L('原点','Initial')+'<b>'+init+'</b></div><div class="as-cur'+(low?' low':'')+(up?' up':'')+'">'+cur+'</div></div></div>';
+  };
+  // 持ち物（食料は別欄）。「〜を持っている」で記録された品も載せる
+  const counts={};
+  (S.inv||[]).forEach(i=>{if(i!=='食料')counts[i]=(counts[i]||0)+1;});
+  Object.keys(f).forEach(k=>{const m=f[k]&&k.match(/^(.+)を持っている$/);if(m&&!counts[m[1]])counts[m[1]]=1;});
+  const items=Object.entries(counts).map(([n,c])=>{
+    const lab=_asEsc(n)+(c>1?' ×'+c:'');
+    if(n==='回復薬') return '<li class="use" onclick="useRecovery()" title="'+L('使う（体力点+6）','Use (+6 STAMINA)')+'">'+lab+'</li>';
+    return '<li>'+lab+'</li>';
+  });
+  const prov=(S.inv||[]).filter(i=>i==='食料').length;
+  // 仲間
+  const comp=[['ゴルムを仲間にした','ゴルム','Gorm'],['シラと接触済み','シラ','Sira'],['レフト・アイを仲間にした','レフト・アイ','Left Eye']].filter(c=>f[c[0]]).map(c=>'<li>'+L(c[1],c[2])+'</li>');
+  // 手がかり（知った・聞いた・読んだ・警告などの記録だけ）
+  const clue=Object.keys(f).filter(k=>f[k]&&!/を持っている$|仲間にした|接触済み|^封印を解いた後$|食料|使用$|を撃破$/.test(k)&&/知っ|聞いた|読んだ|受けた|見た|記憶|約束|取引|記録|継承|覚悟/.test(k)).map(k=>'<li>'+_asEsc((typeof FLAG_LABELS!=='undefined'&&FLAG_LABELS[k])||k)+'</li>');
+  // 猿の右手
+  const mk=S.mkUsed
+    ? L('使用済み','Used')+(S.mkLast&&MONKEY[S.mkLast]?'（'+L('出目','roll ')+S.mkLast+'「'+MONKEY[S.mkLast].n+'」）':'')
+    : L('未使用','Unused')+' <button class="as-mini" id="mk-btn" onclick="monkeyManual()">✋ '+L('使う（2d6）','Use (2d6)')+'</button>';
+  // レベル・経験
+  const lv=getlv(); const nx=LVS.find(l=>l.lv===lv.lv+1);
+  // 状態
+  const cond=[];
+  if(S.neck) cond.push(L('死神の首飾り','Death\'s Necklace'));
+  if((S.corrupt||0)>0) cond.push(L('腐敗','Corruption')+' '+S.corrupt);
+  // 戦った敵（遭遇記録の枠：最大12枠）
+  const enc=(S.enc||[]).slice(-12);
+  const cur=(typeof CS!=='undefined'&&CS&&CS._enc)?CS._enc:null;
+  let boxes='';
+  for(let i=0;i<12;i++){
+    const e=enc[i];
+    if(!e){boxes+='<div class="as-e"></div>';continue;}
+    boxes+='<div class="as-e'+(e.res==='win'?' win':e.res==='lose'?' lose':'')+(e===cur&&!e.res?' now':'')+'"><b>'+_asEsc(e.n)+'</b>'+L('技術点','SKILL')+' '+e.sk+'<br>'+L('体力点','STAMINA')+' '+e.hp+'/'+e.hp0+'</div>';
   }
+  el.classList.toggle('en',en);
+  el.innerHTML=
+    '<div class="as-title"><b>'+L('冒険記録紙','ADVENTURE SHEET')+'</b><small>'+(en?'VOLCANES\' LABYRINTH':'ADVENTURE SHEET')+'</small></div>'+
+    '<div class="as-row r3">'+stat('sk',S.sk,S.sk0,'技術点','SKILL')+stat('hp',S.hp,S.hp0,'体力点','STAMINA')+stat('lk',S.lk,S.lk0,'運点','LUCK')+'</div>'+
+    '<div class="as-row r3">'+
+      '<div class="as-box"><div class="as-lab"><span>'+L('金貨','Gold')+'</span><i>GOLD</i></div><div class="as-val">'+S.gold+'</div></div>'+
+      '<div class="as-box"><div class="as-lab"><span>'+L('食料','Provisions')+'</span><i>PROVISIONS</i></div><div class="as-val">'+prov+' <span class="as-sub">'+L('食','meals')+'</span> <button class="as-mini" onclick="useFood()"'+(prov&&S.hp<S.hp0?'':' disabled')+'>'+L('食べる（+4）','Eat (+4)')+'</button></div></div>'+
+      '<div class="as-box"><div class="as-lab"><span>'+L('精神力','Mind')+'</span><i>MIND</i></div><div class="as-val">'+Math.max(0,Math.min(100,S.mental==null?100:S.mental))+'<span class="as-sub">/100</span></div></div>'+
+    '</div>'+
+    '<div class="as-row r2">'+
+      '<div class="as-box"><div class="as-lab"><span>'+L('位階','Rank')+'</span><i>LEVEL</i></div><div class="as-val" style="font-size:.95rem">Lv.'+lv.lv+' '+_asEsc(lv.name)+'</div><div class="as-sub">'+L('経験点','XP')+' '+S.xp+(nx?' / '+L('次','next')+' '+nx.xp:'')+'</div></div>'+
+      '<div class="as-box"><div class="as-lab"><span>'+L('猿の右手','The Monkey\'s Paw')+'</span><i>MONKEY\'S PAW</i></div><div style="font-size:.74rem">'+mk+'</div>'+(cond.length?'<div class="as-sub">'+L('状態：','Condition: ')+cond.map(_asEsc).join('・')+'</div>':'')+'</div>'+
+    '</div>'+
+    '<div class="as-row"><div class="as-box"><div class="as-lab"><span>'+L('装備と持ち物','Equipment')+'（'+(S.inv||[]).length+'/10）</span><i>EQUIPMENT</i></div>'+(items.length?'<ul>'+items.join('')+'</ul>':'<div class="as-none">'+L('（なし）','(none)')+'</div>')+'</div></div>'+
+    '<div class="as-row r2">'+
+      '<div class="as-box"><div class="as-lab"><span>'+L('仲間','Companions')+'</span><i>COMPANIONS</i></div>'+(comp.length?'<ul style="column-count:1">'+comp.join('')+'</ul>':'<div class="as-none">'+L('ひとり旅','Travelling alone')+'</div>')+'</div>'+
+      '<div class="as-box"><div class="as-lab"><span>'+L('手がかり','Clues')+'</span><i>NOTES</i></div>'+(clue.length?'<ul style="column-count:1">'+clue.join('')+'</ul>':'<div class="as-none">'+L('（まだない）','(none yet)')+'</div>')+'</div>'+
+    '</div>'+
+    '<div class="as-box"><div class="as-lab"><span>'+L('遭遇した敵','Monster Encounter Boxes')+'</span><i>ENCOUNTERS</i></div><div class="as-enc">'+boxes+'</div></div>';
 }
 
 // FEEDBACK
@@ -3373,8 +3261,6 @@ function vasDecline(){
 
 // INIT
 window.addEventListener('DOMContentLoaded',()=>{
-  // 初回判定（保存より前に見る。applyMetaBoosts等が保存を作ってしまうため）
-  const firstVisitNow=!localStorage.getItem(SK);
   // guide.htmlで確定した初期値を反映
   if(!S.guideDone){
     const gs=parseInt(localStorage.getItem('valdea_sk'));
@@ -3408,11 +3294,10 @@ window.addEventListener('DOMContentLoaded',()=>{
 
   // 「冒険を始める」からの起動判定（複数の方法で検出）
   const urlParams=new URLSearchParams(window.location.search);
-  const isNewGame=
-    urlParams.get('new')==='1' ||                          // ?new=1パラメータ
-    document.referrer.includes('index.html') ||            // index.htmlから来た
-    document.referrer.includes('guide.html') ||            // guide.htmlから来た
-    firstVisitNow;                                         // 初回（保存データがなかった）
+  // 開くたびに最初（冒険者の作成）から始める。続きから遊ぶときは「しおり → 読込」を使う
+  const isNewGame=true;
+  // 遊び方ガイドで能力値を決めてきた時だけ、その値で始める（前回の値を勝手に使わない）
+  const fromGuide=document.referrer.includes('guide.html');
 
   if(isNewGame){
     // 完全リセット：前回のneck/flags/hp半減等を引き継がない
@@ -3423,7 +3308,7 @@ window.addEventListener('DOMContentLoaded',()=>{
     S.mental=100;
     S.playTime=0;
     // guide.htmlで確定した能力値があれば反映
-    if(gs&&gh&&gl){
+    if(gs&&gh&&gl&&fromGuide){
       S.sk=gs;S.sk0=gs;S.hp=gh;S.hp0=gh;S.lk=gl;S.lk0=gl;
       S.guideDone=true;
       S.cur='一';
@@ -3445,12 +3330,6 @@ window.addEventListener('DOMContentLoaded',()=>{
     }
     return;
   }
-
-  // エンディングにいた場合も「一」から
-  const ENDINGS=['四百三十七','四百三十七の二','四百四十六','四百四十六の二','四百五十五','四百六十四','四百七十三'];
-  const start=(!S.cur||ENDINGS.includes(S.cur))?'一':S.cur;
-  goto(start);
-  setTimeout(()=>updateMapMarker(S.cur||'一'),400);
 });
 
 function toggleMap(){
@@ -3641,7 +3520,8 @@ function _enApply(pid){
   });
 }
 
-function toggleLang(){
+function toggleLang(){ _toggleLangCore(); if(typeof renderSheet==='function') renderSheet(); }
+function _toggleLangCore(){
   var activePara = document.querySelector('.para.active');
   var pid = activePara ? activePara.id : (typeof S !== 'undefined' && S.cur ? S.cur : '一');
   _enMap(pid); // 日本語のうちに対応表を作る
@@ -3870,6 +3750,21 @@ function ffcBegin(){
 function showFFCreate(){
   var ov = document.getElementById('ff-create');
   if(ov){ ov.style.display='flex'; }
+  var rb = document.getElementById('ffc-resume-btn');
+  if(rb) rb.style.display = localStorage.getItem(SAVE_SLOT_KEY) ? '' : 'none';
+}
+// スタート画面から、しおりの位置で再開する
+function ffcResume(){
+  var raw = localStorage.getItem(SAVE_SLOT_KEY);
+  if(!raw){ fb('しおりはまだ無い','f'); return; }
+  try{
+    var meta = JSON.parse(raw);
+    S = JSON.parse(meta.data);
+    save(); render(); renderSaveInfo();
+    var ov = document.getElementById('ff-create'); if(ov) ov.style.display='none';
+    goto(S.cur || '一');
+    fb('しおりのところから再開した','s');
+  }catch(e){ fb('読み込みに失敗しました','f'); }
 }
 
 // 初回: 全パラグラフに一括注入
@@ -3909,7 +3804,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // ヘッダー・作成画面
     'ヴォルカネスの迷宮':'The Labyrinth of Volcanes','✓ しおり':'✓ Bookmark','地図':'Map','手引き':'Guide','状態':'Status','地 図':'MAP',
     '冒険者の作成':'Create Your Adventurer','英語対応してます。ENボタンを押してください。':'English is available. Press the EN button.',
-    '技術点':'SKILL','体力点':'STAMINA','運点':'LUCK','🎲 ダイスを振る':'🎲 Roll the dice','冒険を始める →':'Begin the adventure →',
+    '技術点':'SKILL','体力点':'STAMINA','運点':'LUCK','🎲 ダイスを振る':'🎲 Roll the dice','冒険を始める →':'Begin the adventure →','🔖 しおりから再開':'🔖 Resume from bookmark',
     '食料（PROVISIONS）10食を携帯して出発する。':'You set out carrying 10 Provisions.','食料は1食につき体力点を4回復する。':'Each Provision restores 4 STAMINA.',
     '所持品は最大10個まで。':'You may carry up to 10 items.','続ける':'Continue',
     // 状態欄
