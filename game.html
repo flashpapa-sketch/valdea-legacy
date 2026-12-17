@@ -627,7 +627,7 @@ html{scroll-behavior:smooth}
   </div>
   <div id="ff-create-btns">
     <button onclick="ffcRoll()">🎲 ダイスを振る</button>
-    <button class="primary" id="ffc-start-btn" onclick="ffcBegin()" disabled>冒険を始める →</button>
+    <button class="primary" id="ffc-start-btn" onclick="ffcBegin()">冒険を始める →</button>
     <button id="ffc-resume-btn" style="display:none" onclick="ffcResume()">🔖 しおりから再開</button>
   </div>
   <p class="ff-create-rule">食料（PROVISIONS）10食を携帯して出発する。<br>食料は1食につき体力点を4回復する。<br>所持品は最大10個まで。</p>
@@ -3730,7 +3730,8 @@ function ffcRoll(){
 }
 
 function ffcBegin(){
-  if(!_ffcStats) return;
+  // ダイスを振る前に押したら、自動で能力値を振ってから始める（出目を少し見せる）
+  if(!_ffcStats){ ffcRoll(); setTimeout(ffcBegin, 900); return; }
   var s = _ffcStats;
   localStorage.setItem('valdea_sk', s.sk);
   localStorage.setItem('valdea_hp', s.hp);
