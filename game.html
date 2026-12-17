@@ -523,6 +523,7 @@ html{scroll-behavior:smooth}
 #hdr{box-shadow:0 1px 16px rgba(0,0,0,.45)}
 
 /* 段落番号 グロー */
+.choice-btn .go-to{color:var(--acc);opacity:.85;margin-left:.15em}
 .para-num span{text-shadow:0 0 12px rgba(184,134,11,.22);letter-spacing:.08em}
 
 /* 段落フェードスライドイン */
@@ -1278,7 +1279,7 @@ function renderSaveInfo(){
     try{
       const m = JSON.parse(raw);
       infoEl.className = 'sv-info has-data';
-      infoEl.textContent = m.ts + '  ◆' + m.para + '  HP:' + m.hp + '  金貨:' + m.gold + '  ' + m.lv;
+      infoEl.textContent = m.ts + '  ◆' + (typeof jaNumLabel==='function'?jaNumLabel(m.para):m.para) + '  HP:' + m.hp + '  金貨:' + m.gold + '  ' + m.lv;
       loadBtn.disabled = false;
     }catch(e){
       infoEl.className = 'sv-info';
@@ -2692,6 +2693,7 @@ function goto(id){
     if(typeof applyParaLang==='function') applyParaLang(id);
     // FF風選択肢ヒント更新
     injectFFChoiceHints(el);
+    addGoLabels(el);
   }
 }
 
@@ -2733,7 +2735,7 @@ function rebuild138(){
     var b=document.createElement('button');
     b.className='choice-btn';
     b.textContent=label;
-    b.onclick=function(){goto(id);};
+    b.setAttribute('onclick',"goto('"+id+"')");
     pc.appendChild(b);
   }
   if(_lang==='en'){
@@ -2972,7 +2974,7 @@ function endCombat(won){
       nx.onclick=()=>{nx.disabled=true;document.getElementById('combat-ui').classList.remove('show');heal(4);goto('三百五十六');};
     }else{
       res.innerHTML='<div style="color:var(--danger);font-size:1.1rem;font-weight:700;letter-spacing:.1em;margin-bottom:.4rem">あなたの冒険はここで終わった。</div><div style="font-size:.78rem;color:var(--dim);font-style:italic">Your adventure ends here.</div>';
-      nx.textContent='四百七十三へ進め →';
+      nx.textContent='四七三へ進め →';
       nx.onclick=()=>{nx.disabled=true;document.getElementById('combat-ui').classList.remove('show');goto('四百七十三');};
       setTimeout(()=>{if(typeof SND!=='undefined'){}},200);
     }
@@ -3547,6 +3549,7 @@ function _toggleLangCore(){
   applyParaLang(pid);
   if(typeof addDetourBtn === 'function') addDetourBtn(pid);
   if(typeof injectFFChoiceHints === 'function') injectFFChoiceHints(el);
+  if(typeof addGoLabels === 'function') addGoLabels(el);
 }
 // グローバル確保（念のため）
 window.toggleLang = toggleLang;
@@ -3562,7 +3565,8 @@ function applyParaLang(pid){
   _enMap(pid);
   // 言語で中身が変わる段落の文は、切り替え時に作り直す（_lang を使うスクリプトだけ）
   el.querySelectorAll('script').forEach(function(sc){ if(sc.textContent.indexOf('_lang') >= 0){ try{ new Function(sc.textContent)(); }catch(e){} } });
-  var pnEl = el.querySelector('.para-num span'); if(pnEl){ if(pnEl.getAttribute('data-ja') === null) pnEl.setAttribute('data-ja', pnEl.textContent); pnEl.textContent = _lang === 'en' ? enNumLabel(pid) : pnEl.getAttribute('data-ja'); }
+  var pnEl = el.querySelector('.para-num span'); if(pnEl){ if(pnEl.getAttribute('data-ja') === null) pnEl.setAttribute('data-ja', pnEl.textContent); pnEl.textContent = _lang === 'en' ? enNumLabel(pid) : jaNumLabel(pid); }
+  el.querySelectorAll('.choices .go-to').forEach(function(s){ s.remove(); });
   if(_lang !== 'en'){ _enRestore(pid); return; }
   _enApply(pid);
   // 動的演出英語化（sp系スパン）
@@ -3624,7 +3628,41 @@ document.addEventListener('DOMContentLoaded', function(){
 // ② 運試し・技術試験・戦闘ボタンにルール指示追加
 // ══════════════════════════════════════════════
 // 英語モード用：段落番号を算用数字にする（二百六十八→268、四百三十八乙→438b、二十三の二→23-2）
+
+// 表示用の段落番号（内部IDは漢数字のまま。表示はゲームブック式に一桁ずつの漢数字：119→一一九）
+var DISPNUM = {"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"九":9,"十":10,"十一":11,"十二":12,"十三":13,"十四":14,"十五":15,"十六":16,"十七":17,"十八":18,"十九":19,"二十":20,"二十六":26,"三十五":35,"三十六":36,"三十七":37,"四十七":47,"五十八":58,"六十一":61,"八十三":83,"九十二":92,"百七":107,"百二十三":123,"百四十五":145,"百五十二":152,"百六十七":167,"百七十九":179,"百八十八":188,"百九十四":194,"二百三":203,"二百十五":215,"二百二十九":229,"二百三十五":235,"二百四十一":241,"二百五十六":256,"二百六十三":263,"二百六十八":268,"二百七十二":272,"二百七十八":278,"二百八十四":284,"二百八十九":289,"二百九十七":297,"三百十二":312,"三百二十四":324,"三百三十三":333,"三百四十一":341,"三百五十六":356,"三百六十二":362,"三百六十八":368,"三百七十一":371,"三百七十五":375,"三百八十三":383,"三百九十一":391,"三百九十七":397,"四百二":402,"四百十五":415,"四百二十八":428,"四百三十七":437,"四百四十六":446,"四百五十五":455,"四百六十四":464,"四百七十三":473,"五百一":501,"五百二":502,"五百三":503,"五百四":504,"五百五":505,"五百六":506,"五百七":507,"五百八":508,"五百九":509,"五百十":510,"五百十一":511,"五百十二":512,"六百一":601,"六百六":606,"六百七":607,"六百八":608,"六百九":609,"六百十":610,"六百十一":611,"六百十二":612,"六百十三":613,"六百十四":614,"八百一":801,"八百五":805,"八百六":806,"八百七":807,"九百一":901,"九百三":903,"百三十八":138,"二十一":21,"二十二":22,"二十三":23,"二十四":24,"二十五":25,"二十七":27,"二十八":28,"二十九":29,"三十":30,"三十一":31,"三十二":32,"三十三":33,"三十四":34,"三十八":38,"三十九":39,"四十":40,"四十一":41,"四十二":42,"四十三":43,"四十四":44,"四十五":45,"四十六":46,"四十八":48,"四十九":49,"五十":50,"五十一":51,"五十二":52,"五十三":53,"五十四":54,"五十五":55,"五十六":56,"六十二":62,"六十三":63,"六十四":64,"六十五":65,"六十六":66,"六十七":67,"六十八":68,"六十九":69,"七十":70,"七十一":71,"七十二":72,"七十三":73,"七十四":74,"七十六":76,"七十七":77,"七十八":78,"八十四":84,"八十五":85,"八十六":86,"八十八":88,"八十九":89,"九十":90,"九十一":91,"九十三":93,"九十四":94,"百三十九":139,"百四十":140,"百四十一":141,"百四十二":142,"百四十三":143,"百四十四":144,"百四十六":146,"百四十七":147,"百四十八":148,"百四十九":149,"百五十":150,"百五十一":151,"百五十三":153,"百五十四":154,"百五十五":155,"百五十六":156,"百五十七":157,"百五十八":158,"百五十九":159,"百六十":160,"百六十一":161,"百六十二":162,"百六十三":163,"百六十四":164,"百六十五":165,"百六十六":166,"百六十八":168,"百六十九":169,"百七十":170,"百七十一":171,"百七十二":172,"二百四":204,"二百五":205,"二百六":206,"二百七":207,"二百八":208,"二百九":209,"二百十":210,"二百十一":211,"二百十二":212,"二百十三":213,"二百十四":214,"二百三十":230,"二百三十一":231,"二百三十二":232,"二百三十三":233,"二百三十四":234,"二百四十二":242,"二百四十三":243,"二百四十四":244,"二百四十五":245,"二百四十六":246,"二百四十七":247,"二百四十八":248,"二百四十九":249,"二百五十":250,"二百五十一":251,"二百五十二":252,"二百五十三":253,"二百五十四":254,"二百五十五":255,"三百十三":313,"三百十四":314,"三百十五":315,"三百十六":316,"三百十七":317,"三百十八":318,"三百十九":319,"三百二十":320,"三百二十一":321,"三百二十二":322,"三百二十三":323,"三百二十五":325,"三百二十六":326,"三百二十七":327,"三百二十八":328,"三百二十九":329,"三百三十":330,"三百三十一":331,"三百三十二":332,"三百四十二":342,"三百四十三":343,"三百四十四":344,"三百四十五":345,"三百四十六":346,"三百四十七":347,"三百四十八":348,"三百六十三":363,"三百六十四":364,"三百六十五":365,"三百六十六":366,"四百三":403,"四百四":404,"四百五":405,"四百六":406,"四百七":407,"四百八":408,"四百九":409,"四百十":410,"四百十一":411,"四百十二":412,"四百十三":413,"四百十四":414,"四百十六":416,"四百十七":417,"四百十八":418,"四百二十":420,"四百二十一":421,"四百三十九":439,"四百四十":440,"三百七十二":372,"三百七十三":373,"三百七十四":374,"三百八十四":384,"三百八十五":385,"三百八十六":386,"三百八十七":387,"三百八十八":388,"三百八十九":389,"三百九十":390,"三百九十二":392,"三百九十三":393,"三百九十四":394,"三百九十五":395,"三百九十六":396,"百九十一":191,"二百十六":216,"二百十七":217,"二百十八":218,"二百十九":219,"二百二十":220,"二百二十一":221,"二百二十二":222,"二百二十三":223,"二百二十四":224,"二百二十五":225,"二百五十七":257,"二百五十八":258,"二百五十九":259,"二百六十":260,"二百六十一":261,"二百六十二":262,"二百七十九":279,"二百八十":280,"二百八十一":281,"二百八十二":282,"二百八十三":283,"二百九十八":298,"二百九十九":299,"三百":300,"三百三十四":334,"三百三十五":335,"三百三十六":336,"三百三十七":337,"三百三十八":338,"三百三十九":339,"三百四十":340,"三百五十五":355,"三百五十七":357,"三百五十八":358,"三百五十九":359,"三百九十八":398,"三百九十九":399,"四百":400,"四百一":401,"四百四十一":441,"四百四十二":442,"四百四十三":443,"四百四十四":444,"四百四十五":445,"四百四十七":447,"四百四十八":448,"四百四十九":449,"四百五十":450,"四百五十一":451,"四百五十二":452,"四百五十三":453,"四百五十四":454,"四百五十六":456,"四百五十七":457,"四百五十八":458,"四百五十九":459,"四百六十":460,"四百六十一":461,"四百六十二":462,"四百六十三":463,"四百六十五":465,"四百六十六":466,"四百六十七":467,"四百六十八":468,"四百六十九":469,"四百七十":470,"四百七十一":471,"四百七十二":472,"四百七十四":474,"四百七十五":475,"四百二十二":422,"四百二十三":423,"四百二十四":424,"四百二十五":425,"四百二十六":426,"四百二十七":427,"四百二十九":429,"四百三十":430,"四百三十二":432,"四百三十三":433,"四百三十四":434,"四百三十五":435,"四百三十六":436,"四百七十六":476,"四百七十七":477,"四百七十八":478,"四百七十九":479,"四百八十":480,"四百八十一":481,"四百八十二":482,"四百八十三":483,"四百八十四":484,"四百八十五":485,"四百八十六":486,"四百八十七":487,"四百八十八":488,"四百八十九":489,"四百九十":490,"四百九十一":491,"四百九十二":492,"四百九十三":493,"五百":500,"十一の二":57,"四十七の三":59,"百九十四の二":60,"二百二十九の二":75,"スライム遭遇":79,"スライム勝利":80,"三百五十六の二":81,"三百五十六の三":82,"四百二の二":87,"四百二の三":95,"アンド・ア・ジェネシス":96,"四百三十七の三":97,"四百三十七の二":98,"四百四十六の二":99,"五百一の二":100,"五百一の三":101,"五百六の二":102,"二十一の二":103,"二十四の二":104,"二十四の三":105,"二十八の二":106,"六十八の二":108,"七十七の二":109,"七十八の二":110,"二百三十三の二":111,"二百四十三の二":112,"二百五十五の二":113,"三百十五の二":114,"三百二十三の二":115,"三百二十六の二":116,"三百二十七の二":117,"三百三十八のA":118,"五十七の二":119,"六十二の二":120,"七十五の二":121,"八十七の二":122,"百四十三の二":124,"百六十七の二":125,"百八十の二":126,"百九十の二":127,"二百二十の二":128,"二百六十二の二":129,"二百六十二の三":130,"二百八十二の二":131,"三百三十三乙":132,"三百四十一乙":133,"三百四十二乙":134,"三百四十三乙":135,"三百四十四乙":136,"三百四十四の二":137,"三百四十四の三":173,"三百五十六乙":174,"三百五十八の正":175,"三百五十八の誤":176,"三百九十七乙":177,"四百十五乙":178,"四百二十の二":180,"完全解放結末":181,"四百三十八乙":182,"四百三十九乙":183,"四百四十乙":184,"四百四十六乙":185,"四百四十七の二":186,"四百五十五乙":187,"四百六十四乙":189,"四百七十三乙":190,"二十二の二":192,"二十三の二":193,"二十六の二":195,"二十六の三":196,"二十六の四":197,"三十の二":198,"三十一の二":199,"三十五の二":200,"四十八の二":201,"五十の二":202,"五十五の二":226,"六十の二":227,"六十五の二":228,"七十の二":236,"七十三の二":237,"七十七の二乙":238,"八十五の二":239,"九十の二":240,"九十五の二":264,"百の二":265,"百の三":266,"百二十の二":267,"百二十五の二":269,"百二十五の三":270,"百二十五の四":271,"百三十の二":273,"百三十五の二":274,"百四十の二":275,"百四十八の二":276,"百五十の二":277,"百六十の二":285,"百六十五の二":286,"百七十三の二":287,"百七十三の三":288,"百七十三の四":290,"百八十五の二":291,"百九十五の二":292,"百九十五の三":293,"二百五の二":294,"二百三十の二":295,"二百三十の三":296,"二百三十の四":301,"二百三十の五":302,"二百四十の二":303,"二百四十五の二":304,"二百五十の二":305,"二百五十の三":306,"二百五十の四":307,"二百七十の二":308,"二百七十の三":309,"二百七十の四":310,"二百七十の五":311,"二百九十の二":349,"三百六十の二":350,"三百六十五の二":351,"四百二十一乙":352,"四百二十二の二":353,"四百二十二の三":354,"四百二十二の四":360,"四百二十七の二":361,"四百二十七の三":367,"四百二十八乙":369,"四百三十七乙":370,"六百八乙":376,"四百八十五の二":377};
+function dk(n){ return String(n).replace(/\d/g,function(d){return '〇一二三四五六七八九'.charAt(+d);}); }
+function jaNumLabel(id){ return DISPNUM[id] ? dk(DISPNUM[id]) : String(id); }
+// 選択肢の末尾に行き先を付ける（「〜なら三六二へ進む」／英語は「turn to 362」）
+function addGoLabels(para){
+  if(!para) return;
+  var en = (typeof _lang!=='undefined' && _lang==='en');
+  para.querySelectorAll('.choices .go-to').forEach(function(s){ s.remove(); });
+  para.querySelectorAll('.choices .choice-btn').forEach(function(btn){
+    var oc = btn.getAttribute('onclick') || '';
+    if(!oc) return;
+    var J = function(id){ return en ? String(DISPNUM[id]) : dk(DISPNUM[id]); };
+    var txt = '';
+    var lm = oc.match(/luckCheck\(\s*'([^']+)'\s*,\s*'([^']+)'/);
+    var sm = oc.match(/skillCheck\([^,]*,[^,]*,\s*'([^']+)'\s*,\s*'([^']+)'/);
+    var cm = oc.match(/startCombat\(\s*'[^']*'\s*,[^,]*,[^,]*,[^,]*,\s*'([^']+)'/);
+    if((lm||sm) && DISPNUM[(lm||sm)[1]] && DISPNUM[(lm||sm)[2]]){
+      var m = lm||sm;
+      txt = en ? ' — Test your '+(lm?'Luck':'Skill')+': success, turn to '+J(m[1])+'; failure, turn to '+J(m[2]) : 'なら'+(lm?'運試し':'技術試験')+'をせよ。成功なら'+J(m[1])+'、失敗なら'+J(m[2])+'へ進む';
+    } else if(cm && DISPNUM[cm[1]]){
+      txt = en ? ' — fight; if you win, turn to '+J(cm[1]) : 'なら、勝てば'+J(cm[1])+'へ進む';
+    } else {
+      var t = [], re = /'([^'\\]+)'/g, x;
+      while((x = re.exec(oc))){ if(DISPNUM[x[1]] && t.indexOf(x[1])<0) t.push(x[1]); }
+      if(!t.length) return;
+      var ns = t.map(J);
+      txt = en ? ' — turn to '+ns.join(' or ') : 'なら'+ns.join('か')+'へ進む';
+    }
+    var s = document.createElement('span'); s.className = 'go-to'; s.textContent = txt; btn.appendChild(s);
+  });
+}
 function enNumLabel(id){
+  if(typeof DISPNUM!=='undefined' && DISPNUM[id]) return String(DISPNUM[id]);
   var SP = {'スライム遭遇':'Slime Encounter','スライム勝利':'Slime Victory','寄り道':'Side Path','アンド・ア・ジェネシス':'Town of Rest: And a Genesis'};
   if(SP[id]) return SP[id];
   var m = String(id).match(/^(.+?)(乙|の[一二三四五六七八九十]+)?$/);
@@ -3677,7 +3715,7 @@ function injectFFChoiceHints(targetPara) {
       if (cm) {
         lines.push(_lang === 'en' ? '<span class="ff-rule">⚔ Combat: Skill ' + cm[2] + ', Stamina ' + cm[3] + '. Win the fight to go on.</span>' : '<span class="ff-rule">⚔ 技術点 ' + cm[2] + '、体力点 ' + cm[3] + '。<b>' + cm[1] + '</b>と戦え。勝てば先へ進め。</span>');
       } else if (lm) {
-        lines.push(_lang === 'en' ? '<span class="ff-rule">🎲 <b>Test your Luck</b> (2D6 total at or below your Luck succeeds). Success: go to <b>' + enNumLabel(lm[1]) + '</b>. Failure: go to <b>' + enNumLabel(lm[2]) + '</b>.</span>' : '<span class="ff-rule">🎲 <b>運試しをせよ</b>（2D6の合計が運点以下なら成功）。成功なら<b>' + lm[1] + '</b>へ、失敗なら<b>' + lm[2] + '</b>へ進め。</span>');
+        lines.push(_lang === 'en' ? '<span class="ff-rule">🎲 <b>Test your Luck</b> (2D6 total at or below your Luck succeeds). Success: go to <b>' + enNumLabel(lm[1]) + '</b>. Failure: go to <b>' + enNumLabel(lm[2]) + '</b>.</span>' : '<span class="ff-rule">🎲 <b>運試しをせよ</b>（2D6の合計が運点以下なら成功）。成功なら<b>' + jaNumLabel(lm[1]) + '</b>へ、失敗なら<b>' + jaNumLabel(lm[2]) + '</b>へ進め。</span>');
       } else if (sm) {
         lines.push(_lang === 'en' ? '<span class="ff-rule">🎲 <b>Test your Skill.</b></span>' : '<span class="ff-rule">🎲 <b>技術試験をせよ</b>。</span>');
       } else if (pm) {
@@ -3857,7 +3895,7 @@ document.addEventListener('DOMContentLoaded', function() {
     '伝説の一手':'The Legendary Move','通常戦逆転/ラスボス体力半減':'Turns a normal fight / halves the final boss STAMINA','なし（この奇跡にも理由がある）':'None (this miracle has its reason too)',
     // 戦闘
     'あなた':'You','戦闘開始！':'The fight begins!','🎲 サイコロを振って攻撃（2D6）':'🎲 Roll to attack (2D6)','道具を使う':'Use an item','✋ 猿の右手を使う':"✋ Use the Monkey's Paw",
-    '先へ進む →':'Go on →','冒険を続ける →':'Continue the adventure →','四百七十三へ進め →':'Go to 473 →','森を引き返す':'Turn back through the forest','勝利！':'Victory!',
+    '先へ進む →':'Go on →','冒険を続ける →':'Continue the adventure →','四七三へ進め →':'Go to 473 →','森を引き返す':'Turn back through the forest','勝利！':'Victory!',
     '⚔ 戦闘ラウンド':'⚔ Combat Round','「……参りました」一礼ののち、霧となって消えた':'"...I yield." He bows, then fades into mist.',
     '「よくご健闘されました」と彼は言い、剣をおさめた。あなたは森から丁重に追い出された。':'"You fought well," he says, sheathing his sword. You are politely escorted out of the forest.',
     '◆ 消耗戦を制した！':'◆ You won the battle of attrition!','◆ 力尽きた……':'◆ Your strength is gone...','◆ あなたは倒れた……':'◆ You have fallen...',
