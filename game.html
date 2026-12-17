@@ -3666,6 +3666,7 @@ function addGoLabels(para){
       var ns = t.map(J);
       txt = en ? ' — turn to '+ns.join(' or ') : 'なら'+ns.join('か')+'へ進む';
     }
+    if(!en && /進む\s*$/.test(btn.textContent) && /へ進む$/.test(txt)) txt = txt.replace(/へ進む$/, 'へ');
     var s = document.createElement('span'); s.className = 'go-to'; s.textContent = txt; btn.appendChild(s);
   });
 }
