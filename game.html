@@ -167,6 +167,23 @@ body{
 .c-btn.pri:hover{background:var(--acc);color:#0d0d0f}
 #c-result{display:none;text-align:center;margin-top:.7rem;font-size:.9rem}
 .para-body .alt-p{display:block;margin:0 0 1em}
+/* ── 挿絵（画像のある段落では冒険記録紙の代わりに表示） ── */
+#sb-illus{display:none;max-width:620px;margin:0 auto;text-align:center}
+#sb-illus img{width:auto!important;max-width:100%;max-height:calc(100vh - 190px);margin:0 auto}
+#sb-illus img,.para-illus img{width:100%;height:auto;display:block;border:3px double #5c4a2e;background:#ece2c6;box-shadow:0 0 0 1px #2a2016,0 6px 24px rgba(0,0,0,.5)}
+#sb-illus .ill-tog{display:block;margin:.5rem auto 0;font-size:.7rem;padding:.25rem .8rem;background:transparent;border:1px solid var(--acc2);color:var(--acc);cursor:pointer;font-family:inherit}
+#sb.has-ill #sb-illus{display:block}
+#sb.has-ill #sheet{display:none}
+#sb.has-ill.show-sheet #sheet{display:block}
+#sb.has-ill.show-sheet #sb-illus img{display:none}
+#sb.has-ill.show-sheet #sb-illus .ill-tog{margin-bottom:.6rem}
+.para-illus{display:none}
+#ff-create .ff-cover{display:block;width:auto;max-width:100%;max-height:34vh;margin:0 auto .6rem;border:3px double #5c4a2e}
+@media(max-width:800px){
+  #sb.has-ill #sb-illus{display:none}
+  #sb.has-ill #sheet{display:block}
+  .para-illus{display:block;max-width:420px;margin:0 auto 1rem}
+}
 /* ── 冒険記録紙（ADVENTURE SHEET） ── */
 #sb-goal{font-size:.68rem;color:var(--acc);background:#1a1410;border:1px solid var(--acc2);border-radius:2px;padding:.3rem .6rem;margin:0 auto .6rem;max-width:620px;line-height:1.4}
 #sheet{max-width:620px;margin:0 auto;background:#ece2c6;color:#2a2016;border:3px double #5c4a2e;padding:.9rem 1rem 1rem;font-family:"Noto Serif JP",Georgia,serif;box-shadow:0 0 0 1px #2a2016,0 6px 24px rgba(0,0,0,.5);background-image:radial-gradient(ellipse at 20% 10%,rgba(255,255,255,.35),transparent 60%),radial-gradient(ellipse at 80% 90%,rgba(120,90,40,.18),transparent 60%)}
@@ -606,6 +623,7 @@ html{scroll-behavior:smooth}
 
 <!-- ダイスオーバーレイ -->
 <div id="ff-create" style="display:none">
+  <img class="ff-cover" src="img/valdea-ill-01-cover.jpg" alt="ヴォルカネスの迷宮">
   <h2>ヴォルカネスの迷宮</h2>
   <h3>冒険者の作成</h3><p style="color:var(--acc);font-size:.8rem;margin:.2rem 0 .6rem;letter-spacing:.03em">英語対応してます。ENボタンを押してください。</p><p id="log-note" style="display:none;color:var(--dim);font-size:.68rem;margin:0 0 .6rem">※ 進み具合（段落番号・能力値など）を匿名で記録しています。名前は記録しません。</p>
   <div class="ff-stat-row">
@@ -1164,6 +1182,7 @@ html{scroll-behavior:smooth}
 <!-- サイドバー -->
 <div id="sb">
   <div id="sb-goal"></div>
+  <div id="sb-illus"><img alt="" loading="lazy"><button class="ill-tog" type="button" onclick="toggleIllSheet()">冒険記録紙を見る</button></div>
   <div id="sheet" aria-label="冒険記録紙"></div>
   <div class="sheet-tools">
     <div class="d-btns">
@@ -2694,6 +2713,7 @@ function goto(id){
     // FF風選択肢ヒント更新
     injectFFChoiceHints(el);
     addGoLabels(el);
+    showIllus(id);
   }
 }
 
@@ -3550,6 +3570,7 @@ function _toggleLangCore(){
   if(typeof addDetourBtn === 'function') addDetourBtn(pid);
   if(typeof injectFFChoiceHints === 'function') injectFFChoiceHints(el);
   if(typeof addGoLabels === 'function') addGoLabels(el);
+  if(typeof showIllus === 'function' && el) showIllus(el.id);
 }
 // グローバル確保（念のため）
 window.toggleLang = toggleLang;
@@ -3634,6 +3655,30 @@ var DISPNUM = {"一":1,"二":2,"三":3,"四":4,"五":5,"六":6,"七":7,"八":8,"
 function dk(n){ return String(n).replace(/\d/g,function(d){return '〇一二三四五六七八九'.charAt(+d);}); }
 function jaNumLabel(id){ return DISPNUM[id] ? dk(DISPNUM[id]) : String(id); }
 // 選択肢の末尾に行き先を付ける（「〜なら三六二へ進む」／英語は「turn to 362」）
+// ── 挿絵：画像のある段落では、PCは冒険記録紙の位置に、スマホは本文の上に表示 ──
+var ILLUS={'一':['02-doran-gate','ドーランの街門','The gate of Doran'],'十二':['03-tavern-magda','酒場の女将マグダ','Magda, the tavern keeper'],'七':['04-left-eye','情報屋レフト・アイ','Left Eye the informant'],'百四十五':['05-orc-toll','通行料を求める黒鉄のオーク','The iron-clad orc demanding a toll'],'百五十二':['06-goblin-brute','ゴブリンブルート','The goblin brute'],'二百十五':['07-golem','番人ゴーレム','The guardian golem'],'二百二十九':['08-stele-ghost','石碑の廊下とピーターの亡霊','The corridor of names and Peter\'s ghost'],'二百四十一':['09-vaz','靄の中のヴァズ','Vaz in the mist'],'スライム遭遇':['10-slime','観念的な硬いスライム','The conceptual hard slime'],'二百六十三':['11-defcon','機械守護者デフ・コン・ワン','Def Con One, the machine guardian'],'二百六十八':['12-crown','滅びの王冠','The crown of ruin'],'二百八十四':['13-acer','神殿区画の番人エイサー','Acer, warden of the temple'],'三百六十二':['14-guze-head','おもてなし係ギューズ・ヘッド','Guze Head, master of hospitality'],'三百八十三':['15-forest-elf','森の番人のハイエルフ','The high elf of the forest'],'六百十三':['16-gorm-stairs','階段の前のゴルム','Gorm at the stairs'],'三百五十七':['17-shadow','自身の影との試練','The trial of your own shadow'],'四百二の二':['18-anomaly','隠し通路の異質な存在','The anomaly in the hidden passage'],'四百十五':['19-volcanes','地下三層・ヴォルカネスとの決戦','The final battle with Volcanes'],'四百四十':['20-ending','エンディング・ふたたび旅へ','Ending: on the road again']};
+function toggleIllSheet(){
+  var sb=document.getElementById('sb'); if(!sb) return;
+  sb.classList.toggle('show-sheet');
+  var en=(typeof _lang!=='undefined'&&_lang==='en'), on=sb.classList.contains('show-sheet');
+  var b=sb.querySelector('.ill-tog'); if(b) b.textContent=on?(en?'Back to the illustration':'挿絵に戻る'):(en?'Show adventure sheet':'冒険記録紙を見る');
+}
+function showIllus(id){
+  var sb=document.getElementById('sb'), box=document.getElementById('sb-illus'); if(!sb||!box) return;
+  var d=ILLUS[id], en=(typeof _lang!=='undefined'&&_lang==='en');
+  sb.classList.remove('show-sheet');
+  var b=box.querySelector('.ill-tog'); if(b) b.textContent=en?'Show adventure sheet':'冒険記録紙を見る';
+  if(!d){ sb.classList.remove('has-ill'); return; }
+  var src='img/valdea-ill-'+d[0]+'.jpg', alt=en?d[2]:d[1];
+  var im=box.querySelector('img'); im.src=src; im.alt=alt;
+  sb.classList.add('has-ill');
+  var para=document.getElementById(id);
+  if(para){
+    var f=para.querySelector('.para-illus');
+    if(!f){ f=document.createElement('div'); f.className='para-illus'; f.innerHTML='<img loading="lazy">'; var body=para.querySelector('.para-body'); para.insertBefore(f, body||para.firstChild); }
+    var pi=f.querySelector('img'); pi.src=src; pi.alt=alt;
+  }
+}
 function addGoLabels(para){
   if(!para) return;
   var en = (typeof _lang!=='undefined' && _lang==='en');
