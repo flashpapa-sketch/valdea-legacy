@@ -72,6 +72,7 @@ main{max-width:760px;margin:0 auto;padding:2rem 1.5rem 4rem}
 .lock-btn{padding:.35rem .9rem;border:1px solid var(--acc2);background:none;color:var(--dim);font-size:.78rem;cursor:pointer;transition:all .2s;margin-left:auto}
 .lock-btn:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
 .lock-btn:disabled{opacity:.3;cursor:not-allowed}
+.start-disabled{opacity:.4;pointer-events:none;cursor:not-allowed}
 .note{background:#1a1814;border-left:2px solid var(--acc2);padding:.8rem 1rem;margin:1rem 0;font-size:.85rem;color:var(--dim);line-height:1.8}
 table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem}
 th{background:var(--card);color:var(--acc);padding:.6rem .8rem;text-align:left;border-bottom:1px solid var(--acc2);font-weight:500;letter-spacing:.05em}
@@ -92,8 +93,6 @@ tr:hover td{background:#1a1814}
 .cta a:hover{background:var(--acc);color:var(--bg)}
 .foot{text-align:center;margin-top:3rem;font-size:.75rem;color:var(--dim);letter-spacing:.1em}
 .warning{background:#1a1410;border:1px solid #5a3010;padding:.8rem 1rem;font-size:.85rem;color:#c8a060;margin-bottom:2rem;line-height:1.8}
-details.spoiler{border:1px dashed var(--acc2);padding:.4rem .9rem;margin:1rem 0}
-details.spoiler[open]{padding-bottom:.8rem}
 .world-map{width:100%;max-width:600px;display:block;margin:2rem auto;border:1px solid var(--acc2)}
 </style>
 </head>
@@ -133,14 +132,14 @@ details.spoiler[open]{padding-bottom:.8rem}
     <!-- クイックスタート案内 -->
     <div style="background:#1a1410;border:2px solid var(--acc);padding:1.2rem;margin:1.5rem 0 2rem;border-radius:4px;">
       <div style="color:var(--acc);font-weight:700;margin-bottom:.7rem;letter-spacing:.1em;font-size:1rem">⚡ 初めての方へ</div>
-      <p style="font-size:.9rem;margin-bottom:1rem;line-height:1.8;color:var(--fg)">能力値は本編の最初の画面（冒険者の作成）でダイスを振って決めます。すぐに始めて大丈夫です。<br>戦闘ルールや猿の右手は、本編で必要になったときに説明されます。</p>
+      <p style="font-size:.9rem;margin-bottom:1rem;line-height:1.8;color:var(--fg)">まずは能力値だけ決めて、すぐに冒険を始められます。<br>戦闘ルールや猿の右手は本編で必要になったときに説明されます。</p>
       <div style="display:flex;gap:.8rem;flex-wrap:wrap">
-        <button onclick="location.href='game.html?new=1'" style="padding:.6rem 1.8rem;background:var(--acc);color:#0d0d0f;border:none;cursor:pointer;font-weight:700;letter-spacing:.1em;border-radius:3px;font-size:.9rem">⚡ 本編を始める</button>
+        <button onclick="scrollTo({top:document.getElementById('dice-section').offsetTop-100,behavior:'smooth'})" style="padding:.6rem 1.8rem;background:var(--acc);color:#0d0d0f;border:none;cursor:pointer;font-weight:700;letter-spacing:.1em;border-radius:3px;font-size:.9rem">⚡ 能力値を決めて開始</button>
         <button onclick="document.getElementById('detailed-rules').style.display='block';this.parentElement.parentElement.style.display='none'" style="padding:.6rem 1.5rem;background:none;color:var(--dim);border:1px solid var(--acc2);cursor:pointer;border-radius:3px;font-size:.85rem">📖 詳しく読む</button>
       </div>
     </div>
     
-    <p>あなたのキャラクターには三つの能力値がある。本編の「冒険者の作成」画面で「🎲 ダイスを振る」を押すと、三つがまとめて振られる。気に入らなければ、何度でも三つまとめて振り直してよい。決めたら「冒険を始める」を押す。数値は右側の冒険記録紙に自動で書きこまれる。</p>
+    <p>あなたのキャラクターには三つの能力値がある。それぞれサイコロを振って決定し、冒険者シートの「初期値」と「現在値」両方に記入せよ。</p>
 
     <div class="ability-grid">
       <div class="ability-card">
@@ -164,24 +163,64 @@ details.spoiler[open]{padding-bottom:.8rem}
     </div>
 
     <div class="dice-section" id="dice-section">
-      <h4>◆ 能力値のほかに、最初から持っているもの</h4>
-      <table>
-        <tr><th>項目</th><th>最初の値</th><th>説明</th></tr>
-        <tr><td><strong>金貨</strong></td><td>3枚</td><td>流れ者の懐は寂しい。買い物・情報・通行料に使う。高い品は、旅の途中で金貨を稼いでから。</td></tr>
-        <tr><td><strong>食料</strong></td><td>10食</td><td>1食で体力点が4回復する（戦闘中は食べられない）。</td></tr>
-        <tr><td><strong>精神力</strong></td><td>100／100</td><td>恐ろしいものを見たり、禁じられた力に触れたりすると減る。0になると心が壊れて冒険は終わる。</td></tr>
-        <tr><td><strong>持ち物</strong></td><td>最大10個</td><td>食料は数に入らない。</td></tr>
-        <tr><td><strong>猿の右手</strong></td><td>未使用</td><td>冒険中に一度だけ使える奇跡（あとで説明）。</td></tr>
-      </table>
+      <h4>◆ 初期値ダイスローラー　<span style="font-size:.75rem;font-weight:400;color:var(--dim)">各能力値3回まで振れる。最後に出た目が初期値になる。本編の作成画面では何度でも振り直せる。ここで決めた値をそのまま使うこともできる。</span></h4>
+
+      <!-- 技術点 -->
+      <div class="roll-block" id="block-sk">
+        <div class="roll-header">
+          <span class="roll-name">技術点　<small>SKILL　1d6＋6</small></span>
+          <span class="roll-remain" id="remain-sk">残り3回</span>
+        </div>
+        <div class="roll-history" id="hist-sk"></div>
+        <div class="roll-footer">
+          <button class="roll-btn" id="btn-sk" aria-label="技術点のダイスを振る" onclick="doRoll('sk',1,6)">🎲 振る</button>
+          <span class="roll-result" id="val-sk">—</span>
+          <button class="lock-btn" id="lock-sk" aria-label="技術点を確定する" onclick="lockStat('sk')" disabled>これで決定</button>
+        </div>
+      </div>
+
+      <!-- 体力点 -->
+      <div class="roll-block" id="block-hp">
+        <div class="roll-header">
+          <span class="roll-name">体力点　<small>STAMINA　2d6＋12</small></span>
+          <span class="roll-remain" id="remain-hp">残り3回</span>
+        </div>
+        <div class="roll-history" id="hist-hp"></div>
+        <div class="roll-footer">
+          <button class="roll-btn" id="btn-hp" aria-label="体力点のダイスを振る" onclick="doRoll('hp',2,12)">🎲 振る</button>
+          <span class="roll-result" id="val-hp">—</span>
+          <button class="lock-btn" id="lock-hp" aria-label="体力点を確定する" onclick="lockStat('hp')" disabled>これで決定</button>
+        </div>
+      </div>
+
+      <!-- 運点 -->
+      <div class="roll-block" id="block-lk">
+        <div class="roll-header">
+          <span class="roll-name">運点　<small>LUCK　1d6＋6</small></span>
+          <span class="roll-remain" id="remain-lk">残り3回</span>
+        </div>
+        <div class="roll-history" id="hist-lk"></div>
+        <div class="roll-footer">
+          <button class="roll-btn" id="btn-lk" aria-label="運点のダイスを振る" onclick="doRoll('lk',1,6)">🎲 振る</button>
+          <span class="roll-result" id="val-lk">—</span>
+          <button class="lock-btn" id="lock-lk" aria-label="運点を確定する" onclick="lockStat('lk')" disabled>これで決定</button>
+        </div>
+      </div>
+
+      <!-- 確定バナー -->
+      <div id="roll-summary" style="display:none;margin-top:1.2rem;padding:1rem;background:#0d0d0f;border:1px solid var(--acc2);font-size:.9rem;line-height:2">
+        <div style="color:var(--acc);letter-spacing:.1em;margin-bottom:.4rem">▼ 初期値　確定</div>
+        <div id="summary-text"></div>
+      </div>
     </div>
 
     <div class="note">
-      <strong>重要：</strong>冒険を始めたあとは能力値を振り直せない。体力点は食料や回復薬で回復できるが<strong>初期値を超えることはできない。</strong>
+      <strong>重要：</strong>「これで決定」を押した能力値は変更できない。体力点は回復薬で回復できるが<strong>初期値を超えることはできない。</strong>
     </div>
   </div>
 
   <!-- 詳細ルール（折りたたみ） -->
-  <div id="detailed-rules">
+  <div id="detailed-rules" style="display:none">
     <div style="text-align:center;padding:2rem 0;border-top:1px solid #1e1c18;border-bottom:1px solid #1e1c18;margin:2rem 0">
       <p style="font-size:1.05rem;color:var(--acc);letter-spacing:.1em;margin-bottom:.5rem">📖 詳細ルール</p>
       <p style="font-size:.85rem;color:var(--dim)">戦闘、運試し、猿の右手などの詳しいルールです。<br>本編でも必要な時に説明されるので、後で読んでも大丈夫です。</p>
@@ -211,13 +250,14 @@ details.spoiler[open]{padding-bottom:.8rem}
     <h3>経験値とレベルアップ</h3>
     <p>敵を倒すと経験値を得る。経験値が一定数に達すると自動的にレベルアップする。冒険者シートの経験値欄に記録しながら進め。</p>
 
+    <details><summary style="cursor:pointer;color:var(--acc)">敵の種類と経験値（ネタバレを含む）</summary>
     <table>
       <tr><th>敵の種類</th><th>獲得経験値</th></tr>
       <tr><td>雑魚モンスター（オーク・盗賊など）</td><td>一体につき　<strong>一点</strong></td></tr>
       <tr><td>強めの敵（番人ゴーレムなど）</td><td><strong>二点</strong></td></tr>
-      <tr><td>中ボス</td><td><strong>四点</strong></td></tr>
-      <tr><td>最後の敵</td><td>経験値なし（エンディングへ直行）</td></tr>
-    </table>
+      <tr><td>中ボス（グラッハ・エイサー）</td><td><strong>四点</strong></td></tr>
+      <tr><td>ラスボス（ヴォルカネス）</td><td>経験値なし（エンディングへ直行）</td></tr>
+    </table></details>
 
     <table>
       <tr><th>累計経験値</th><th>レベル</th><th>称号</th><th>効果</th></tr>
@@ -250,29 +290,27 @@ details.spoiler[open]{padding-bottom:.8rem}
   <div class="step" id="step4">
     <div class="step-num">4</div>
     <h3>アイテムと所持品</h3>
-    <p>持ち物は最大十個まで。拾ったり買ったりしたら冒険者シートの所持品欄に記録せよ。</p>
+    <p>持ち物は最大十個まで。拾ったり買ったりしたら冒険者シートの所持品欄に記録せよ。初期装備として剣と革鎧を身につけ、食料十食を携帯して出発する（初期装備は所持品枠を消費しない）。店で買う武器は予備・贈答用で、技術点への直接の加算はない。効果のある装備は入手時に明記される。</p>
+    <p>進行は自動で保存され、ページを再読み込みしても直前の場面から再開できる。「しおり」は明示的なセーブ枠で、自動保存とは別に残る。最初から始める場合はリセットを使うこと。</p>
 
     <table>
       <tr><th>アイテム名</th><th>効果・説明</th></tr>
-      <tr><td><strong>金貨</strong></td><td>一枚＝食事一回分の価値。買い物・情報収集・賄賂に使用</td></tr>
+      <tr><td><strong>金貨</strong></td><td>出発時は三枚。一枚＝食事一回分の価値。買い物・情報収集・賄賂に使用</td></tr>
+      <tr><td><strong>精神力</strong></td><td>100から始まる。遺跡の恐怖や代償で減り、零に近づくと危険</td></tr>
       <tr><td><strong>食料</strong></td><td>一回使用で体力点＋四回復（体力点が最大のときは使えない）。戦闘中は使用不可</td></tr>
       <tr><td><strong>固いパン</strong></td><td>いつでも使用可能。体力点＋一のみ。戦闘中も使える</td></tr>
       <tr><td><strong>回復薬</strong></td><td>一度だけ使える。体力点を六点回復する</td></tr>
-      <tr><td><strong>ザル＝カラムの地図</strong></td><td>遺跡の構造が分かる。特定の選択肢が増える</td></tr>
+            <tr><td><strong>ザル＝カラムの地図</strong></td><td>遺跡の構造が分かる。特定の選択肢が増える</td></tr>
       <tr><td><strong>テニスタ・テニストの木の実</strong></td><td>一度だけ使える。体力点を四点回復する</td></tr>
     </table>
-
-    <details class="spoiler">
-      <summary style="cursor:pointer;color:var(--acc);font-size:.9rem;letter-spacing:.05em;padding:.4rem 0">⚠ ネタバレ注意：冒険の途中で手に入る特別な品（開くと内容が見えます）</summary>
+    <details><summary style="cursor:pointer;color:var(--acc)">後半の品物（ネタバレを含む）</summary>
     <table>
-      <tr><th>アイテム名</th><th>効果・説明</th></tr>
       <tr><td><strong>ロットンのつるぎ</strong></td><td>技術点＋二（永久）。ゴーレム特効・追加ダメージ無効化</td></tr>
       <tr><td><strong>賢者の石</strong></td><td>技術点－二（永久代償）。サイコロを振るたびに体力点＋一</td></tr>
       <tr><td><strong>星脈の鏡</strong></td><td>地下二層で効果発動。オルト＝ヴァルの姿を映す</td></tr>
-      <tr><td><strong>死神の首飾り</strong></td><td>装備時：体力点を半分に。毎ラウンド受けるダメージ－一</td></tr>
+      <tr><td><strong>死神の首飾り</strong></td><td>装備時：体力点の上限・現在値とも半減、精神力－二十、侵食度＋一。以後、受けるダメージ－一。シートの「上限」は現在の上限値で、初期値から増減することがある</td></tr>
       <tr><td><strong>オルト＝ヴァルの日誌</strong></td><td>真エンディングの条件の一つ</td></tr>
-    </table>
-    </details>
+    </table></details>
   </div>
 
   <!-- STEP 5 -->
@@ -281,16 +319,14 @@ details.spoiler[open]{padding-bottom:.8rem}
     <h3>猿の右手について</h3>
     <div class="note" style="font-size:.9rem;color:var(--fg);border-left-color:var(--acc)">
       ✋ <strong>猿の右手（MONKEY'S PAW）― 冒険中に一度だけ使える</strong><br>
-      主人公の左手に刻まれた古代の紋章。任意のタイミングで「猿の右手を使う」と宣言し、サイコロを二個振れ。出た目の合計で効果が変わる。最後の戦いでも使える。<br><br>
+      主人公の左手に刻まれた古代の紋章。任意のタイミングで「猿の右手を使う」と宣言し、サイコロを二個振れ。出た目の合計で効果が変わる。ラスボス戦でも使用可能だ。<br><br>
       <strong>一度使ったら二度と使えない。</strong>本当に追い詰められた時のために取っておけ。本編では、使う前に確認の画面が出る。
     </div>
 
-    <details class="spoiler">
-      <summary style="cursor:pointer;color:var(--acc);font-size:.9rem;letter-spacing:.05em;padding:.4rem 0">⚠ ネタバレ注意：出目ごとの効果と代償の一覧（知らずに振るのも一興）</summary>
-
+    <details><summary style="cursor:pointer;color:var(--acc)">出目ごとの効果一覧（ネタバレを含む）</summary>
     <table class="monkey-table">
       <tr><th>出目</th><th>効果名</th><th>表の効果</th><th>歪んだ代償</th></tr>
-      <tr><td>2</td><td class="monkey-name">悪魔の嘲笑</td><td>状況が悪化する</td><td class="monkey-bad">体力点－4。最後の戦いでは次ラウンドのダメージ2倍</td></tr>
+      <tr><td>2</td><td class="monkey-name">悪魔の嘲笑</td><td>状況が悪化する</td><td class="monkey-bad">体力点－4。ラスボス戦では次ラウンドのダメージ2倍</td></tr>
       <tr><td>3</td><td class="monkey-name">変身の呪い</td><td>敵がカエルに変身</td><td class="monkey-bad">左手もカエルの手に。次の戦闘で技術点－2</td></tr>
       <tr><td>4</td><td class="monkey-name">黄金の雨</td><td>金貨＋10</td><td class="monkey-bad">誰かの死の弔慰金。以後商人があなたを避ける</td></tr>
       <tr><td>5</td><td class="monkey-name">眠りの霧</td><td>敵も眠る</td><td class="monkey-bad">自分も1ターン行動不能。仲間が1人消える</td></tr>
@@ -300,17 +336,16 @@ details.spoiler[open]{padding-bottom:.8rem}
       <tr><td>9</td><td class="monkey-name">召喚の暴走</td><td>生き物が召喚</td><td class="monkey-bad">召喚された存在が憑きまとう</td></tr>
       <tr><td>10</td><td class="monkey-name">英雄の刻</td><td>体力点全回復・技術点＋3</td><td class="monkey-bad">誰かの寿命から借りたものかもしれない</td></tr>
       <tr><td>11</td><td class="monkey-name">神々の気まぐれ</td><td>敵や障害を消滅</td><td class="monkey-bad">大切な何かも共に消える。運点が1に固定</td></tr>
-      <tr><td>12</td><td class="monkey-name">伝説の一手</td><td>通常戦：逆転。最後の戦い：敵の体力点を半分に</td><td class="monkey-bad">なし。ただしこの奇跡にも理由がある</td></tr>
-    </table>
-    </details>
+      <tr><td>12</td><td class="monkey-name">伝説の一手</td><td>通常戦：逆転。ラスボス戦：体力点を半分に</td><td class="monkey-bad">なし。ただしこの奇跡にも理由がある</td></tr>
+    </table></details>
   </div>
   </div><!-- 詳細ルール終了 -->
 
   <!-- START -->
   <div class="cta" id="start">
-    <p style="font-size:.9rem;color:var(--dim);margin-bottom:1.5rem">読み終えたら、すぐに冒険へ。</p>
-    <a href="game.html?new=1" id="start-btn" aria-label="冒険を始める">◆ 冒険を始める ◆</a>
-    <p id="start-hint" style="font-size:.8rem;color:var(--dim);margin-top:.8rem">※ 能力値は本編の最初の画面で振ります</p>
+    <p style="font-size:.9rem;color:var(--dim);margin-bottom:1.5rem">能力値を決めたら、すぐに冒険へ。</p>
+    <a href="game.html?new=1" id="start-btn" class="start-disabled" aria-label="全ての能力値を確定して冒険を始める" onclick="return checkStart()">◆ 冒険を始める ◆</a>
+    <p id="start-hint" style="font-size:.8rem;color:var(--dim);margin-top:.8rem">※ 3つの能力値を「これで決定」してから</p>
   </div>
 
   <!-- 世界地図セクション -->
@@ -332,6 +367,98 @@ details.spoiler[open]{padding-bottom:.8rem}
 </main>
 
 <script>
+// ===== 能力値ダイスローラー（各3回まで、localStorage保存） =====
+const STAT_CFG = {
+  sk: {n:1, bonus:6,  label:'技術点'},
+  hp: {n:2, bonus:12, label:'体力点'},
+  lk: {n:1, bonus:6,  label:'運点'}
+};
+const rolls   = {sk:0, hp:0, lk:0};   // 振った回数
+const current = {sk:null, hp:null, lk:null}; // 現在の値
+const locked  = {sk:false, hp:false, lk:false};
+
+function doRoll(stat, n, bonus){
+  if(locked[stat]) return;
+  if(rolls[stat] >= 3) return;
+
+  let res = [], total = bonus;
+  for(let i=0;i<n;i++){const d=Math.ceil(Math.random()*6);res.push(d);total+=d;}
+  rolls[stat]++;
+  current[stat] = total;
+
+  // 出目履歴
+  const hist = document.getElementById('hist-'+stat);
+  const oldPips = hist.querySelectorAll('.roll-pip.latest');
+  oldPips.forEach(p => p.classList.remove('latest'));
+  const pip = document.createElement('span');
+  pip.className = 'roll-pip latest';
+  pip.textContent = res.join('+') + (bonus?'+'+bonus:'') + '=' + total;
+  hist.appendChild(pip);
+
+  // 現在値表示
+  document.getElementById('val-'+stat).textContent = total;
+
+  // 残り回数
+  const rem = 3 - rolls[stat];
+  const remEl = document.getElementById('remain-'+stat);
+  if(rem === 0){
+    remEl.textContent = '3回振り切り';
+    remEl.className = 'roll-remain done';
+    document.getElementById('btn-'+stat).disabled = true;
+  } else {
+    remEl.textContent = '残り' + rem + '回';
+    remEl.className = rem === 1 ? 'roll-remain last' : 'roll-remain';
+  }
+
+  // 決定ボタン有効化
+  document.getElementById('lock-'+stat).disabled = false;
+}
+
+function lockStat(stat){
+  if(locked[stat] || current[stat] === null) return;
+  locked[stat] = true;
+  document.getElementById('btn-'+stat).disabled = true;
+  document.getElementById('lock-'+stat).disabled = true;
+  document.getElementById('lock-'+stat).textContent = '✔ 確定済み';
+  document.getElementById('block-'+stat).classList.add('locked');
+  document.getElementById('remain-'+stat).textContent = '確定：' + current[stat];
+  document.getElementById('remain-'+stat).className = 'roll-remain done';
+
+  // localStorage に保存
+  localStorage.setItem('valdea_' + stat, current[stat]);
+  localStorage.setItem('valdea_' + stat + '_init', current[stat]);
+
+  checkAllLocked();
+}
+
+function checkAllLocked(){
+  if(!locked.sk || !locked.hp || !locked.lk) return;
+
+  // サマリー表示
+  const sumEl = document.getElementById('roll-summary');
+  sumEl.style.display = 'block';
+  document.getElementById('summary-text').innerHTML =
+    '技術点：<strong>' + current.sk + '</strong>　' +
+    '体力点：<strong>' + current.hp + '</strong>　' +
+    '運点：<strong>' + current.lk + '</strong>';
+
+  // 冒険開始ボタン有効化
+  const btn = document.getElementById('start-btn');
+  btn.classList.remove('start-disabled');
+  document.getElementById('start-hint').style.display = 'none';
+
+  // スクロールで誘導
+  setTimeout(() => btn.scrollIntoView({behavior:'smooth', block:'center'}), 300);
+}
+
+function checkStart(){
+  if(!locked.sk || !locked.hp || !locked.lk){
+    alert('先に3つの能力値をすべて「これで決定」してください。');
+    return false;
+  }
+  return true; // game.htmlへ遷移
+}
+
 // ===== 経験値トラッカー =====
 const LV=[
   {xp:0,lv:1,name:'駆け出しの冒険者',next:3},
