@@ -670,7 +670,7 @@ html{scroll-behavior:smooth}
     <button id="ffc-resume-btn" style="display:none" onclick="ffcResume()">🔖 しおりから再開</button>
   </div>
   <div id="ffc-msg" role="alert" style="display:none;color:var(--acc);font-size:.85rem;margin:.6rem 0 0;text-align:center"></div>
-  <p class="ff-create-rule">剣と革鎧を身につけ、食料（PROVISIONS）10食を携帯して出発する（初期装備は所持品枠を消費しない）。<br>食料は1食につき体力点を4回復する。<br>出発時の金貨は3枚。精神力は100から始まり、遺跡の恐怖や代償で減っていく。<br>店で買う武器は予備・贈答用で、技術点への直接の加算はない。効果のある装備は入手時に明記される。</p>
+  <p class="ff-create-rule">剣と革鎧を身につけ、食料（PROVISIONS）10食を携帯して出発する（初期装備は所持品枠を消費しない）。<br>食料は1食につき体力点を4回復する。<br>出発時の金貨は10枚。精神力は100から始まり、遺跡の恐怖や代償で減っていく。<br>店で買う武器は予備・贈答用で、技術点への直接の加算はない。効果のある装備は入手時に明記される。</p>
 </div>
 <div id="dice-ov">
   <div class="dice-row-disp" id="dice-faces"></div>
@@ -2054,7 +2054,7 @@ function dflt(){
     cur:'s1',
     sk:gs,hp:gh,lk:gl,
     sk0:gs,hp0:gh,lk0:gl,
-    gold:3,xp:0,
+    gold:10,xp:0,
     inv:['食料','食料','食料','食料','食料','食料','食料','食料','食料','食料'],flags:{},memo:'',invText:'',
     mkUsed:false,neck:false,lvupQ:[],mental:100,playTime:0,corrupt:0,rel:{nack:0,golm:0,sira:0},crownOn:false,
     hist:[]
