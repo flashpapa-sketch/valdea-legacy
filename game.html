@@ -4768,13 +4768,14 @@ function v12after(id){
       var sp=document.createElement('span'); sp.className='buy-why'; sp.textContent='― '+_t('金貨が足りない（所持 '+(S.gold||0)+' 枚）','Not enough gold (you have '+(S.gold||0)+')'); b.appendChild(sp);
     }
   });
+  try{ v8noReturn(el,id); }catch(e){ console.error('v8noReturn',e); }
   if(typeof injectFFChoiceHints==='function') injectFFChoiceHints(el);
   v8knum(el);
   var fb1=el.querySelector('.v12-fight'), hint=el.querySelector('.ff-hint');
   if(fb1&&hint){
     var w=(fb1.getAttribute('onclick')||'').match(/'(s\d+)',\{lose:'(s\d+)',flee:'(s\d+)'\}/);
     hint.innerHTML=hint.innerHTML.replace('技術点 0、','技術点 あなたと同じ（'+S.sk+'）、').replace('Skill 0,','Skill same as yours ('+S.sk+'),');
-    if(w){ hint.innerHTML=hint.innerHTML.replace('勝てば先へ進め。','勝てば<b>'+v12numJ(w[1])+'</b>へ、負ければ<b>'+v12numJ(w[2])+'</b>へ進め。戦いの途中で逃げるなら（体力点-2）<b>'+v12numJ(w[3])+'</b>へ進め。'); }
+    if(w){ w[2]=v8redir(w[2],[id,w[1]]); w[3]=v8redir(w[3],[id,w[1]]); hint.innerHTML=hint.innerHTML.replace('勝てば先へ進め。','勝てば<b>'+v12numJ(w[1])+'</b>へ、負ければ<b>'+v12numJ(w[2])+'</b>へ進め。戦いの途中で逃げるなら（体力点-2）<b>'+v12numJ(w[3])+'</b>へ進め。'); }
   }
   if(S.hp<=0 && id!=='s799'){ setTimeout(function(){ fb(_t('体力点が尽きた……','Your STAMINA is gone...'),'f'); goto('s799'); },600); }
 }
@@ -4789,13 +4790,14 @@ goto=function(id){
 var _v12start=startCombat;
 startCombat=function(name,esk,ehp,xp,winId,opts){
   if(+esk===0) esk=S.sk; // 影・鏡の敵はあなたと同じ技術点
+  _v8cb=[S.cur,winId];
   _v12start(name,esk,ehp,xp,winId,opts);
   var f=document.getElementById('c-flee');
   if(f){ var ok=opts&&opts.flee; f.style.display=ok?'':'none'; f.disabled=!ok; }
 };
 function v12flee(){
   if(!CS||!CS.opts||!CS.opts.flee) return;
-  var to=CS.opts.flee;
+  var to=v8redir(CS.opts.flee);
   document.getElementById('combat-ui').classList.remove('show');
   S.hp=Math.max(0,S.hp-2); save(); render();
   fb(_t('あなたは戦いから逃げ出した（体力点-2）','You flee from the fight (STAMINA -2)'),'f');
@@ -4806,7 +4808,7 @@ endCombat=function(won){
   _v12end(won);
   var f=document.getElementById('c-flee'); if(f) f.disabled=true;
   if(!won&&CS&&CS.opts&&CS.opts.lose){
-    var lose=CS.opts.lose;
+    var lose=v8redir(CS.opts.lose);
     var res=document.getElementById('c-result'), nx=document.getElementById('c-next');
     res.innerHTML='<div style="color:var(--danger);font-size:1.05rem;font-weight:700;letter-spacing:.08em;margin-bottom:.3rem">'+_t('あなたは敗れた。','You are defeated.')+'</div><div style="font-size:.8rem;color:var(--dim)">'+_t('意識が遠のく……（体力点は3まで戻る）','Darkness takes you... (STAMINA returns to 3)')+'</div>';
     nx.textContent=_t(v12numJ(lose)+'へ進め →','Turn to '+v12numJ(lose)+' →');
@@ -4827,6 +4829,7 @@ addGoLabels=function(para){
   para.querySelectorAll('.choices .v12-fight').forEach(function(b){
     var oc=b.getAttribute('onclick')||'';
     var w=oc.match(/'(s\d+)',\{lose:'(s\d+)',flee:'(s\d+)'\}/); if(!w) return;
+    w[2]=v8redir(w[2],[para.id,w[1]]); w[3]=v8redir(w[3],[para.id,w[1]]);
     var s=b.querySelector('.go-to'); if(!s){ s=document.createElement('span'); s.className='go-to'; b.appendChild(s); }
     s.textContent=en?' — win: turn to '+v12numJ(w[1])+'; lose: '+v12numJ(w[2])+'; flee mid-fight: '+v12numJ(w[3])
                     :'。勝てば'+v12numJ(w[1])+'、負ければ'+v12numJ(w[2])+'へ進む（戦いの途中で逃げるなら'+v12numJ(w[3])+'）';
@@ -4989,6 +4992,64 @@ function v8clueItems(){
     out.push('<li>'+_asEsc(g)+(num?' <small style="opacity:.65">（◆'+_asEsc(num)+'）</small>':'')+'</li>');
   });
   return out;
+}
+
+// 一度通った段落には二度と戻れない（KIKI恒久仕様 2026-12-27）。行き先が訪問済みの選択肢は出さない。
+// 押せる選択肢が残らないときは、通った場所を抜けて、まだ行っていない一番先へ進む道を出す
+var V8END=['s794','s795','s796','s797','s798','s800'], V8ADJ=null, V8DIST=null;
+function v8graph(){
+  if(V8ADJ) return; V8ADJ={}; var rev={};
+  document.querySelectorAll('.para.v12').forEach(function(p){
+    var a={}; p.querySelectorAll('.choices [onclick]').forEach(function(b){ (b.getAttribute('onclick').match(/s\d+/g)||[]).forEach(function(t){ if(t!==p.id&&document.getElementById(t)) a[t]=1; }); });
+    V8ADJ[p.id]=Object.keys(a); V8ADJ[p.id].forEach(function(t){ (rev[t]=rev[t]||[]).push(p.id); });
+  });
+  V8DIST={}; var q=V8END.slice(); q.forEach(function(e){ V8DIST[e]=0; });
+  while(q.length){ var x=q.shift(); (rev[x]||[]).forEach(function(y){ if(V8DIST[y]===undefined){ V8DIST[y]=V8DIST[x]+1; q.push(y); } }); }
+}
+function v8fwd(id,block){
+  v8graph(); var seen=S.v12seen||{}, vis={}, q=[id], cand=[]; vis[id]=1; (block||[]).forEach(function(b){ vis[b]=1; });
+  while(q.length){ var x=q.shift(); (V8ADJ[x]||[]).forEach(function(t){ if(vis[t]) return; vis[t]=1; if(t==='s799') return; if(seen[t]) q.push(t); else cand.push(t); }); }
+  if(!cand.length) Object.keys(V8ADJ).forEach(function(t){ if(!seen[t]&&!vis[t]&&t!=='s799'&&V8DIST[t]!==undefined) cand.push(t); });
+  cand.sort(function(a,b){ var da=V8DIST[a]===undefined?1e9:V8DIST[a], db=V8DIST[b]===undefined?1e9:V8DIST[b]; return da-db||(+a.slice(1))-(+b.slice(1)); });
+  return cand[0]||null;
+}
+function v8noReturn(el,id){
+  var box=el.querySelector('.choices'); if(!box) return;
+  box.querySelectorAll('.v8-fwd').forEach(function(b){ b.remove(); });
+  var seen=S.v12seen||{};
+  var btns=[].slice.call(box.querySelectorAll('.choice-btn'));
+  btns.forEach(function(b){
+    var oc=b.getAttribute('onclick')||'';
+    var m=oc.match(/goto\('(s\d+)'\)\s*;?\s*$/);
+    if(m&&!/startCombat|luckCheck|skillCheck|rollN|v12luck/.test(oc)&&(seen[m[1]]||m[1]===id)){ b.style.display='none'; b.classList.add('v8-gone'); }
+  });
+  var live=btns.filter(function(b){ return !b.classList.contains('v8-more')&&b.style.display!=='none'; });
+  var gs=box.querySelectorAll('.v8-g');
+  if(gs.length){
+    if(live.length<=4){ gs.forEach(function(d){ d.style.display=''; }); box.querySelectorAll('.v8-more').forEach(function(b){ b.style.display='none'; }); }
+    else box.querySelectorAll('.v8-more').forEach(function(b){
+      var g=(b.getAttribute('onclick')||'').match(/v8grp\(this,(\d+)\)/); if(!g) return;
+      var d=box.querySelector('.v8-g[data-g="'+g[1]+'"]');
+      var any=d&&[].some.call(d.querySelectorAll('.choice-btn:not(.v8-more)'),function(x){ return x.style.display!=='none'; });
+      b.style.display=any?'':'none';
+    });
+  }
+  if(live.some(function(b){ return !b.disabled; })) return;
+  if(V8END.indexOf(id)>=0||id==='s799') return;
+  var t=v8fwd(id); if(!t) return;
+  var nb=document.createElement('button'); nb.className='choice-btn v8-fwd';
+  nb.setAttribute('onclick',"goto('"+t+"')");
+  nb.textContent=_t('ここでの用は済んだ。振り返らずに先を急ぐ','Nothing more to do here. Press on without looking back');
+  box.appendChild(nb);
+  addGoLabels(el);
+}
+
+// 負け・逃げの行き先が通った段落なら、そこへは戻らず、戦った場所と勝ち先を避けて先へ
+var _v8cb=[];
+function v8redir(t,cb){
+  cb=cb||_v8cb;
+  if(!(S.v12seen||{})[t]||t==='s799') return t;
+  return v8fwd(t,cb)||v8fwd(t,[cb[0]])||t;
 }
 
 </script>
