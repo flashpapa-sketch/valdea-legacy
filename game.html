@@ -4302,8 +4302,8 @@ window.addEventListener('DOMContentLoaded',()=>{
   const fromGuide=document.referrer.includes('guide.html');
   // ?new=1（手引きの「冒険を始める」・エンディングの「最初から」・リセット）は必ず新規開始
   const forceNew=urlParams.get('new')==='1'||fromGuide;
-  const isNewGame=forceNew||!(_savedCur&&_savedCur!=='s1'&&document.getElementById(_savedCur));
-  // 一度新規開始したら、次に再読み込みしたとき続きから再開できるよう ?new=1 を外す
+  const isNewGame=true; // 前回の続きは、しおりを開いてロードしたときだけ
+  // ?new=1 はアドレスから外す（起動は常に新規、続きはしおりから）
   if(forceNew&&history.replaceState){ try{ history.replaceState(null,'',location.pathname); }catch(e){} }
 
   if(isNewGame){
