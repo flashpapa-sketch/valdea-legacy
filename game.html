@@ -5034,14 +5034,15 @@ function v8noReturn(el,id){
       b.style.display=any?'':'none';
     });
   }
-  // 最初の街は長くても5分で出られる（KIKI 2026-12-28）：街の段落を12回めぐると「北の街道へ出る」、20回で街を出る道だけ
+  // 最初の街は長くても5分で出られる（KIKI 2026-12-28）：門の内側（§8以降）なら最初から「北の門から街を出る」、20回で街を出る道だけ
   var tn=+id.slice(1), town=Object.keys(seen).filter(function(k){ return +k.slice(1)<=200; }).length;
-  if(tn<=200&&!seen.s201&&town>=V8TOWN1){
+  if(tn<=200&&tn>=V8TOWN1&&!seen.s201){
     var ex=document.createElement('button'); ex.className='choice-btn v8-fwd v8-exit'; ex.setAttribute('onclick',"goto('s201')");
-    ex.textContent=_t('街での見聞きはもう十分だ。北の門から街道へ出る','You have seen enough of the town. Leave by the north gate');
-    var vis=live.filter(function(b){ return !b.closest('.v8-g')||b.closest('.v8-g').style.display!=='none'; });
-    if(town>=V8TOWN2){ btns.forEach(function(b){ b.style.display='none'; }); }
-    else if(vis.length>=4){ vis[vis.length-1].style.display='none'; }
+    ex.textContent=town>=V8TOWN2?_t('街での見聞きはもう十分だ。北の門から街道へ出る','You have seen enough of the town. Leave by the north gate'):_t('寄り道はせず、北の門から街を出て街道へ向かう','Skip the town and leave by the north gate');
+    // 街の分岐は少なく（KIKI 2026-12-28）：寄り道の選択肢は押せるものを優先して2つまで＋街を出る道
+    gs.forEach(function(d){ d.style.display=''; }); box.querySelectorAll('.v8-more').forEach(function(b){ b.style.display='none'; });
+    var keep=live.filter(function(b){ return !b.disabled; }).concat(live.filter(function(b){ return b.disabled; })).slice(0,town>=V8TOWN2?0:V8TOWNK);
+    live.forEach(function(b){ if(keep.indexOf(b)<0) b.style.display='none'; });
     box.appendChild(ex); addGoLabels(el); return;
   }
   if(live.some(function(b){ return !b.disabled; })) return;
@@ -5062,7 +5063,7 @@ function v8redir(t,cb){
   return v8fwd(t,cb)||v8fwd(t,[cb[0]])||t;
 }
 
-var V8TOWN1=12, V8TOWN2=20;
+var V8TOWN1=8, V8TOWN2=20, V8TOWNK=2; // 8: 門をくぐって街に入った最初の段落から街を出られる
 
 </script>
 </body>
