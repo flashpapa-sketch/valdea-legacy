@@ -4806,6 +4806,7 @@ function v12flee(){
 var _v12end=endCombat;
 endCombat=function(won){
   _v12end(won);
+  if(won&&CS&&CS.winId&&(S.v12seen||{})[CS.winId]) CS.winId=v8fwd(CS.winId,[S.cur])||CS.winId; // 勝ち先が通った段落なら先へ
   var f=document.getElementById('c-flee'); if(f) f.disabled=true;
   if(!won&&CS&&CS.opts&&CS.opts.lose){
     var lose=v8redir(CS.opts.lose);
@@ -5013,7 +5014,7 @@ function v8fwd(id,block){
   cand.sort(function(a,b){ var da=V8DIST[a]===undefined?1e9:V8DIST[a], db=V8DIST[b]===undefined?1e9:V8DIST[b]; return da-db||(+a.slice(1))-(+b.slice(1)); });
   return cand[0]||null;
 }
-function v8noReturn(el,id){
+function v8noReturn0(el,id){
   var box=el.querySelector('.choices'); if(!box) return;
   box.querySelectorAll('.v8-fwd').forEach(function(b){ b.remove(); });
   var seen=S.v12seen||{};
@@ -5045,6 +5046,17 @@ function v8noReturn(el,id){
     live.forEach(function(b){ if(keep.indexOf(b)<0) b.style.display='none'; });
     box.appendChild(ex); addGoLabels(el); return;
   }
+  // 選択肢が1つだけにならないように（KIKI 2026-12-28）：通った場所の脇道か、次の場面の先から、まだ行っていない道をもう1つ出す
+  var en1=live.filter(function(b){ return !b.disabled&&b.style.display!=='none'&&(!b.closest('.v8-g')||b.closest('.v8-g').style.display!=='none'); });
+  if(en1.length===1&&V8END.indexOf(id)<0&&id!=='s799'){
+    var oc1=en1[0].getAttribute('onclick')||'', m1=oc1.match(/goto\('(s\d+)'\)\s*;?\s*$/);
+    if(m1&&!/startCombat|luckCheck|skillCheck|rollN|v12luck/.test(oc1)){
+      var al=v8alt(id,m1[1]);
+      if(!al){ var t2=v8fwd(id,[m1[1]]); if(t2&&t2!==m1[1]) al={to:t2,label:_t('ここでの用は済んだ。振り返らずに先を急ぐ','Nothing more to do here. Press on')}; }
+      if(al){ var vz=live.filter(function(b){ return b.style.display!=='none'&&(!b.closest('.v8-g')||b.closest('.v8-g').style.display!=='none'); }); if(vz.length>=4){ var dz=vz.filter(function(b){ return b.disabled; }); if(dz.length) dz[dz.length-1].style.display='none'; } }
+      if(al){ var ab=document.createElement('button'); ab.className='choice-btn v8-fwd v8-alt'; ab.setAttribute('onclick',"goto('"+al.to+"')"); ab.textContent=al.label; box.appendChild(ab); addGoLabels(el); }
+    }
+  }
   if(live.some(function(b){ return !b.disabled; })) return;
   if(V8END.indexOf(id)>=0||id==='s799') return;
   var t=v8fwd(id); if(!t) return;
@@ -5052,6 +5064,9 @@ function v8noReturn(el,id){
   nb.setAttribute('onclick',"goto('"+t+"')");
   nb.textContent=_t('ここでの用は済んだ。振り返らずに先を急ぐ','Nothing more to do here. Press on without looking back');
   box.appendChild(nb);
+  var al2=v8alt(id,t);
+  if(!al2||al2.to===t){ var t3=v8fwd(id,[t]); if(t3&&t3!==t) al2={to:t3,label:_t('回り道を選び、別の場所へ向かう','Take a detour elsewhere')}; }
+  if(al2&&al2.to!==t){ var ab2=document.createElement('button'); ab2.className='choice-btn v8-fwd v8-alt'; ab2.setAttribute('onclick',"goto('"+al2.to+"')"); ab2.textContent=al2.label.replace(/^そこへは寄らず、/,'来た道へは戻らず、'); box.appendChild(ab2); }
   addGoLabels(el);
 }
 
@@ -5064,6 +5079,38 @@ function v8redir(t,cb){
 }
 
 var V8TOWN1=8, V8TOWN2=20, V8TOWNK=2; // 8: 門をくぐって街に入った最初の段落から街を出られる
+
+function v8lab(b){
+  var t=b.getAttribute('data-full0')||b.getAttribute('data-full')||(b.childNodes[0]&&b.childNodes[0].nodeType===3?b.childNodes[0].textContent:b.textContent);
+  return t.replace(/（目印[:：][^）]*）/g,'').replace(/（[^）]*金貨[^）]*）/g,'').replace(/\s+$/,'');
+}
+function v8alt(id,t){
+  v8graph(); var seen=S.v12seen||{}, vis={}, q=[id]; vis[id]=1; vis[t]=0;
+  var par={};
+  while(q.length){ var x=q.shift(); var nx=V8ADJ[x]||[];
+    for(var i=0;i<nx.length;i++){ var c=nx[i]; if(vis[c]) continue; vis[c]=1; par[c]=x;
+      if(c==='s799') continue;
+      if(c===t||(seen[c]&&c!==id)){ if(x===id||c!==t) q.push(c); continue; }
+      if(x===id) continue; // 今の場面から直接行ける所はもう出ている
+      var pe=document.getElementById(x); if(!pe) continue;
+      var bt=[].slice.call(pe.querySelectorAll('.choices .choice-btn')).filter(function(b){ var o=b.getAttribute('onclick')||''; return new RegExp("goto\\('"+c+"'\\)\\s*;?\\s*$").test(o)&&!/startCombat|luckCheck|skillCheck|rollN|v12luck|v12fx/.test(o); })[0];
+      if(!bt) continue;
+      var lb=v8lab(bt); if(!lb) continue;
+      return {to:c,label:(x===t?_t('そこへは寄らず、','Without stopping there, '):_t('来た道へは戻らず、','Without going back, '))+lb};
+    }
+  }
+  return null;
+}
+
+// どの場合も見える選択肢は4つまで（押せないもの→最後の寄り道の順に隠す）
+function v8noReturn(el,id){
+  v8noReturn0(el,id);
+  var box=el.querySelector('.choices'); if(!box) return;
+  var vz=function(){ return [].filter.call(box.querySelectorAll('.choice-btn'),function(b){ return b.style.display!=='none'&&(!b.closest('.v8-g')||b.closest('.v8-g').style.display!=='none'); }); };
+  var v=vz(); if(v.length<=4) return;
+  v.filter(function(b){ return b.disabled; }).reverse().forEach(function(b){ if(vz().length>4) b.style.display='none'; });
+  v=vz(); for(var i=v.length-1;i>=0&&vz().length>4;i--){ if(!v[i].classList.contains('v8-fwd')&&!v[i].classList.contains('v8-more')) v[i].style.display='none'; }
+}
 
 </script>
 </body>
